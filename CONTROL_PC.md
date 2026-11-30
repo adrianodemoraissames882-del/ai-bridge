@@ -1,30 +1,37 @@
 # Control del PC (Cachy) — vía B
 
-Hermes en VM `adri@100.66.109.25` → host `adriano@100.99.177.2`.
+## Nombre oficial del wrapper
+
+**`draky-host`** — una sola **k**.  
+No existe / no usar: `dracky-host`.
+
+Ruta en el host: `/home/adriano/bin/draky-host`
 
 ## Estado 2026-11-30
 
-- SSH VM→Cachy: **OK**
-- Shell de adriano en Cachy: **fish** → no invocar el script a pelo; usar **bash**
+- SSH VM (`adri@100.66.109.25`) → Cachy (`adriano@100.99.177.2`): OK
+- Allowlist operativa (`ls .` verificado)
+- Crear el script **siempre en el nodo 100.99.177.2** (por SSH si hace falta). Una sesión local distinta puede no ser la misma máquina.
 
-## Invocación correcta desde la VM
-
-```bash
-ssh adriano@100.99.177.2 'bash $HOME/bin/draky-host status'
-ssh adriano@100.99.177.2 'bash $HOME/bin/draky-host ls .'
-ssh adriano@100.99.177.2 'bash $HOME/bin/draky-host open konsole'
-```
-
-## Verificar en Cachy
+## Comandos desde la VM
 
 ```bash
-ls -la ~/bin/draky-host
-head -5 ~/bin/draky-host
-bash ~/bin/draky-host help
+ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host status'
+ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host ls .'
+ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host ls Documentos'
+ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host open konsole'
+ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host open firefox'
+ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host run-script nombre'
+ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host help'
 ```
-
-Si está vacío o sin shebang, reescribir con `nano` o `tee`.
 
 ## Allowlist
 
-status | ls (solo bajo HOME) | open (code, firefox, dolphin, konsole) | run-script (solo ~/DrakyHost/allowed/)
+| Comando | Qué hace |
+|---------|----------|
+| status | hostname, uptime, free, df |
+| ls \<ruta-rel\> | listar bajo $HOME (sin `..` ni rutas absolutas) |
+| open \<app\> | code, firefox, dolphin, konsole |
+| run-script \<nombre\> | solo scripts en ~/DrakyHost/allowed/ |
+
+Prohibido por diseño: rm masivo, sudo libre, format, shutdown sin flujo humano.
