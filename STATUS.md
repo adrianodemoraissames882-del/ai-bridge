@@ -1,57 +1,40 @@
 # STATUS — Dracky / lab / CachyOS
 
 > **Regla doble agente:** STATUS + LOG en cada avance.
-> **NO** tocar repo `dracky` (Lovable) sin OK de Adri.
+> **NO** tocar repo `dracky` sin OK de Adri.
 
 ## Última mano
 
 - **Quién:** Grok
 - **Cuándo:** 2026-11-30
-- **Qué:** Adri confirma **status, ls y open konsole** OK desde la VM. Control básico del PC (Cachy) con allowlist = **hecho**. Wrapper: **`draky-host`** (no dracky-host).
+- **Qué:** Cablear **Hermes skill `control-pc`** → solo comandos `draky-host` vía SSH a Cachy. Control PC verificado; skill en curso en VM (`~/.hermes/skills/draky/control-pc/`).
 
-## Fase 5 — Agente e Investigación
+## Control PC
 
-| # | Tarea | Estado |
-|---|--------|--------|
-| 1 | Investigador autónomo | ✅ |
-| 2 | MCP servers Hermes | ⬜ |
-| 3 | Subagentes (×2) | ⬜ |
-| 4 | **Control básico del PC** | ✅ **Verificado 2026-11-30** |
-| 5 | Open WebUI Tools | ⬜ final / opcional |
+| Capa | Estado |
+|------|--------|
+| SSH + `draky-host` allowlist | ✅ verificado |
+| Skill Hermes `control-pc` | 🔄 instalar en VM |
+| Nombre wrapper | **draky-host** (no dracky-host) |
 
-## Control PC (vía B) ✅ VERIFICADO
-
-| Prueba | Resultado |
-|--------|-----------|
-| `status` | OK |
-| `ls .` | OK (lista HOME Cachy) |
-| `open konsole` | OK (confirmado Adri) |
-
-**Nombre script:** `draky-host` (una k) — ruta `/home/adriano/bin/draky-host`
-
-### Comandos canónicos (VM → Cachy)
+### Invocación canónica (VM)
 
 ```bash
-ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host status'
-ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host ls .'
-ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host open konsole'
-ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host open firefox'
-ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host help'
+ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host status|ls|open|run-script|help …'
 ```
 
-## Red
+O wrapper local: `~/bin/pc` → mismos args.
 
-| Nodo | IP |
-|------|-----|
-| Cachy adriano | 100.99.177.2 |
-| VM adri | 100.66.109.25 |
+## Fase 5
 
-## Pendiente
-
-1. Cablear **Hermes** para usar solo `draky-host` (skill/shell).
-2. MCP read-only.
-3. Subagentes ×2 + RAM.
+| Tarea | Estado |
+|--------|--------|
+| Investigador | ✅ |
+| Control PC | ✅ infra + 🔄 Hermes |
+| MCP | ⬜ |
+| Subagentes | ⬜ |
+| WebUI Tools | ⬜ final |
 
 ## Mensaje para la siguiente IA
 
-Control PC verificado. Siguiente lógico: skill Hermes → `draky-host`. Nombre: draky-host no dracky-host.
+Skill path: `~/.hermes/skills/draky/control-pc/SKILL.md`. Solo terminal + SSH a draky-host.
