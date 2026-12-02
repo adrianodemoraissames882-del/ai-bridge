@@ -6,35 +6,37 @@
 ## Última mano
 
 - **Quién:** Grok
-- **Cuándo:** 2026-11-30
-- **Qué:** Cablear **Hermes skill `control-pc`** → solo comandos `draky-host` vía SSH a Cachy. Control PC verificado; skill en curso en VM (`~/.hermes/skills/draky/control-pc/`).
+- **Cuándo:** 2026-12-02
+- **Qué:** **Skill Hermes `control-pc` VERIFICADO.** Chat: “¿Cómo está el PC? o Abre konsole” → skill_view + `~/bin/pc status` + `~/bin/pc open konsole` → respuesta correcta. Fase 5 control PC cerrado a nivel agente.
 
-## Control PC
+## Control PC (completo) ✅
 
 | Capa | Estado |
 |------|--------|
-| SSH + `draky-host` allowlist | ✅ verificado |
-| Skill Hermes `control-pc` | 🔄 instalar en VM |
-| Nombre wrapper | **draky-host** (no dracky-host) |
+| SSH VM ↔ Cachy | ✅ |
+| `/home/adriano/bin/draky-host` | ✅ |
+| `~/bin/pc` en VM | ✅ |
+| Skill `~/.hermes/skills/draky/control-pc/` | ✅ enabled |
+| Prueba en `hermes chat` | ✅ status + open konsole |
 
-### Invocación canónica (VM)
+Nombre: **draky-host** (una k).
 
-```bash
-ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host status|ls|open|run-script|help …'
-```
+## Fase 5 — Agente e Investigación
 
-O wrapper local: `~/bin/pc` → mismos args.
+| # | Tarea | Estado |
+|---|--------|--------|
+| 1 | Investigador autónomo | ✅ |
+| 2 | MCP servers | ⬜ |
+| 3 | Subagentes ×2 | ⬜ |
+| 4 | Control básico del PC | ✅ **agente + allowlist** |
+| 5 | Open WebUI Tools | ⬜ final / opcional |
 
-## Fase 5
+## Pendiente lógico
 
-| Tarea | Estado |
-|--------|--------|
-| Investigador | ✅ |
-| Control PC | ✅ infra + 🔄 Hermes |
-| MCP | ⬜ |
-| Subagentes | ⬜ |
-| WebUI Tools | ⬜ final |
+1. MCP read-only (opcional).
+2. Subagentes + RAM.
+3. Instantánea VirtualBox “lab-ok-control-pc”.
 
 ## Mensaje para la siguiente IA
 
-Skill path: `~/.hermes/skills/draky/control-pc/SKILL.md`. Solo terminal + SSH a draky-host.
+Control PC vía Hermes OK. No reabrir unless regression. Siguiente: MCP o subagentes según prioridad Adri.

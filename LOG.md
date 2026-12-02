@@ -1,8 +1,8 @@
 # LOG
 
 ```
-2026-11-30d | Grok | Hermes skill control-pc → solo draky-host SSH (instrucciones en chat).
-2026-11-30c | Grok | Control PC VERIFICADO status/ls/open konsole.
-2026-11-30b | Grok | Nombre oficial draky-host.
-2026-11-30a | Grok | Script en nodo real 100.99.177.2.
+2026-12-02a | Grok | Hermes skill control-pc VERIFIED (status + open konsole in chat).
+2026-12-01a | Grok | ~/bin/pc status+ls OK.
+2026-11-30d | Grok | Instrucciones skill.
+2026-11-30c | Grok | Control PC shell verificado.
 ```

@@ -1,25 +1,20 @@
-# Control del PC + Hermes
+# Control del PC — Cachy via Hermes
 
-## Wrapper host (Cachy)
+## Estado: ✅ VERIFICADO 2026-12-02
 
-`/home/adriano/bin/draky-host` — **nombre oficial (una k)**.
+Hermes Agent v0.21.x cargó skill `control-pc` (categoría draky, enabled) y ejecutó:
 
-## Desde la VM
+- `~/bin/pc status` → hostname/mem/disk Cachy
+- `~/bin/pc open konsole` → sin error
 
-```bash
-ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host status'
-ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host ls .'
-ssh adriano@100.99.177.2 'bash /home/adriano/bin/draky-host open konsole'
-```
+## Capas
 
-## Hermes skill
+1. **Host Cachy:** `/home/adriano/bin/draky-host` (allowlist)
+2. **VM atajo:** `~/bin/pc` → SSH + draky-host
+3. **Skill:** `~/.hermes/skills/draky/control-pc/SKILL.md`
 
-Ruta en la VM: `~/.hermes/skills/draky/control-pc/SKILL.md`
+## Uso en chat Hermes
 
-El agente **solo** puede controlar el PC con esos comandos SSH (o `~/bin/pc`).  
-Prohibido: shell libre en Cachy, `rm`, `sudo` arbitrario, rutas fuera de allowlist.
+Ejemplos: “¿Cómo está el PC?”, “Abre konsole”, “Lista Documentos”.
 
-Verificación:
-```bash
-hermes skills list | grep -i control
-```
+El agente debe usar solo `~/bin/pc …`, nunca shell libre en el host.
