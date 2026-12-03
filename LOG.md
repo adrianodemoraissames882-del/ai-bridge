@@ -1,5 +1,6 @@
 # LOG — ai-bridge
 
+2026-12-03c | ChatGPT (OpenAI; autorización explícita de Adriano) | Consolidado CACHY.md con el inventario histórico de CachyOS, almacenamiento, arranque, herramientas, red, control PC y USB/ADB.
 ```
 2026-12-03b | ChatGPT (OpenAI; autorización explícita de Adriano) | Documentada ampliación de draky-host: Brave, Steam/AppIDs, Dolphin relativo, tree y seguridad de rutas.
 2026-12-03a | Grok | Control PC 100%: Hermes+GUI Wayland (systemd-run). Instantánea VB hecha por Adri.

@@ -7,7 +7,15 @@
 
 - **Quién:** ChatGPT (OpenAI), con autorización explícita de Adriano
 - **Cuándo:** 2026-12-03
-- **Qué:** documentación actualizada para la ampliación de `~/bin/draky-host` en CachyOS: Brave, Steam, Dolphin con ruta relativa, árbol de archivos y lanzamiento de juegos por AppID. La autoría de esta actualización queda firmada en `CONTROL_PC.md`.
+- **Qué:** consolidado en `CACHY.md` el inventario histórico del host: hardware, dual boot, mapa de particiones, Btrfs multi-dispositivo, Snapper, Limine, espacio de juegos/Prism/Dracky VM, paquetes, Tailscale/SSH, control remoto y diagnóstico USB del LG K5. Se distinguen datos observados, objetivos y verificaciones pendientes.
+
+
+## CachyOS — inventario consolidado
+
+- La ficha técnica ampliada vive en [CACHY.md](CACHY.md).
+- Incluye el último mapa de particiones comunicado (Windows + p5 /boot + Btrfs p6/p7), la configuración multi-dispositivo Btrfs, Snapper, Limine/Senbonzakura, datos históricos de almacenamiento y juegos/VM que deben conservarse.
+- Incluye también paquetes de usuario, Tailscale/SSH, control remoto y las pruebas USB/ADB del LG K5.
+- **No es una lectura en vivo:** el documento etiqueta los datos históricos y mantiene como pendientes las pruebas que no se han confirmado. No modificar discos, snapshots, Limine o Windows sin inspección actual y autorización.
 
 ## Control PC — base verificada ✅
 
