@@ -1,25 +1,42 @@
 # STATUS — Dracky / lab / CachyOS
 
 > **Regla doble agente:** STATUS + LOG en cada avance.
-> **NO** tocar repo `dracky` sin OK de Adri.
+> **NO** tocar repo `dracky` (Lovable) sin OK explícito de Adri.
 
 ## Última mano
 
 - **Quién:** Grok
-- **Cuándo:** 2026-12-02
-- **Qué:** **Skill Hermes `control-pc` VERIFICADO.** Chat: “¿Cómo está el PC? o Abre konsole” → skill_view + `~/bin/pc status` + `~/bin/pc open konsole` → respuesta correcta. Fase 5 control PC cerrado a nivel agente.
+- **Cuándo:** 2026-12-03
+- **Qué:** **Control PC 100% cerrado.** Hermes abre Konsole real en el escritorio Cachy (Wayland). Instantánea VirtualBox creada por Adri.
 
-## Control PC (completo) ✅
+## Control PC — capas verificadas ✅
 
-| Capa | Estado |
-|------|--------|
-| SSH VM ↔ Cachy | ✅ |
-| `/home/adriano/bin/draky-host` | ✅ |
-| `~/bin/pc` en VM | ✅ |
-| Skill `~/.hermes/skills/draky/control-pc/` | ✅ enabled |
-| Prueba en `hermes chat` | ✅ status + open konsole |
+| Capa | Qué es | Estado |
+|------|--------|--------|
+| SSH Tailscale VM→Cachy | `adriano@100.99.177.2` | ✅ |
+| Allowlist host | `/home/adriano/bin/draky-host` | ✅ |
+| Atajo VM | `~/bin/pc` | ✅ |
+| GUI Wayland | `systemd-run --user` + DBUS/XDG | ✅ |
+| Skill Hermes | `control-pc` v1.1 | ✅ |
+| Prueba agente | Hermes chat → open konsole | ✅ ventana nueva |
+| Instantánea VB | lab-ok control-pc GUI | ✅ (Adri) |
 
-Nombre: **draky-host** (una k).
+Nombre oficial script: **draky-host** (una k).
+
+## Qué puede hacer Draky/Hermes con el PC (allowlist)
+
+| Acción | Comando |
+|--------|---------|
+| Estado (host, RAM, disco, uptime) | `~/bin/pc status` |
+| Listar HOME o subcarpeta relativa | `~/bin/pc ls .` / `ls Documentos` |
+| Abrir **nueva** Konsole | `~/bin/pc open konsole` |
+| Abrir Firefox | `~/bin/pc open firefox` |
+| Abrir Dolphin | `~/bin/pc open dolphin` |
+| Abrir VS Code / Codium | `~/bin/pc open code` |
+| Script en `~/DrakyHost/allowed/` | `~/bin/pc run-script NOMBRE` |
+| Ayuda | `~/bin/pc help` |
+
+**Prohibido por diseño:** rm, sudo, shell libre, rutas con `..`, shutdown, etc.
 
 ## Fase 5 — Agente e Investigación
 
@@ -28,15 +45,9 @@ Nombre: **draky-host** (una k).
 | 1 | Investigador autónomo | ✅ |
 | 2 | MCP servers | ⬜ |
 | 3 | Subagentes ×2 | ⬜ |
-| 4 | Control básico del PC | ✅ **agente + allowlist** |
-| 5 | Open WebUI Tools | ⬜ final / opcional |
-
-## Pendiente lógico
-
-1. MCP read-only (opcional).
-2. Subagentes + RAM.
-3. Instantánea VirtualBox “lab-ok-control-pc”.
+| 4 | Control básico del PC | ✅ **completo + GUI** |
+| 5 | Open WebUI Tools | ⬜ opcional |
 
 ## Mensaje para la siguiente IA
 
-Control PC vía Hermes OK. No reabrir unless regression. Siguiente: MCP o subagentes según prioridad Adri.
+Control PC no reabrir salvo regresión. Siguiente lógico: MCP read-only o subagentes (RAM de la VM). Instantánea ya hecha.

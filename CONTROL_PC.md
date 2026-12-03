@@ -1,20 +1,63 @@
-# Control del PC — Cachy via Hermes
+# Control del PC (Cachy) — documentación completa
 
-## Estado: ✅ VERIFICADO 2026-12-02
+## Estado: ✅ VERIFICADO 2026-12-03
 
-Hermes Agent v0.21.x cargó skill `control-pc` (categoría draky, enabled) y ejecutó:
+Hermes Agent abre apps GUI reales en el escritorio CachyOS (KDE/Wayland) vía allowlist.
 
-- `~/bin/pc status` → hostname/mem/disk Cachy
-- `~/bin/pc open konsole` → sin error
+## Arquitectura (3 capas)
 
-## Capas
+```
+[Hermes en VM] --skill control-pc--> ~/bin/pc
+                                        |
+                                        | SSH Tailscale
+                                        v
+[Cachy]  /home/adriano/bin/draky-host  (allowlist)
+                                        |
+                                        | systemd-run --user
+                                        v
+                              sesión gráfica (wayland-1, DBUS)
+                              konsole / firefox / dolphin / code
+```
 
-1. **Host Cachy:** `/home/adriano/bin/draky-host` (allowlist)
-2. **VM atajo:** `~/bin/pc` → SSH + draky-host
-3. **Skill:** `~/.hermes/skills/draky/control-pc/SKILL.md`
+## Por qué systemd-run --user
 
-## Uso en chat Hermes
+SSH no hereda la sesión Wayland. `DISPLAY=:0` solo no basta (en este host: `WAYLAND_DISPLAY=wayland-1`).
+`systemd-run --user` lanza el proceso en la sesión de usuario gráfica → ventana visible.
 
-Ejemplos: “¿Cómo está el PC?”, “Abre konsole”, “Lista Documentos”.
+## Comandos del host (Cachy)
 
-El agente debe usar solo `~/bin/pc …`, nunca shell libre en el host.
+```bash
+~/bin/draky-host status
+~/bin/draky-host ls .
+~/bin/draky-host open konsole    # siempre NUEVA ventana
+~/bin/draky-host open firefox
+~/bin/draky-host open dolphin
+~/bin/draky-host open code
+~/bin/draky-host run-script NOMBRE
+~/bin/draky-host help
+```
+
+## Atajo VM
+
+```bash
+~/bin/pc status
+~/bin/pc open konsole
+```
+
+Implementación tipica del atajo:
+
+```bash
+ssh adriano@100.99.177.2 "bash /home/adriano/bin/draky-host $(printf '%q ' "$@")"
+```
+
+## Skill Hermes
+
+Ruta: `~/.hermes/skills/draky/control-pc/SKILL.md`
+
+Regla clave: **cada** pedido de abrir app → ejecutar el comando; nunca responder “ya está abierta” sin lanzar en ese turno.
+
+## Seguridad
+
+- Solo comandos de la allowlist.
+- Sin shell libre en Cachy desde el agente.
+- Scripts solo bajo `~/DrakyHost/allowed/`.
