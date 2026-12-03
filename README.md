@@ -4,7 +4,7 @@ Puente **asíncrono** entre **Grok** y **Claude**.
 
 Este repo **no** es el código de Dracky. Solo estado, handoff e incidentes.
 
-**Código web Lovable:** repo `dracky` (privado) — **no modificar** sin OK de Adri.
+**Código web Lovable:** repo \`dracky\` (privado) — **no modificar** sin OK de Adri.
 
 ---
 
@@ -12,17 +12,18 @@ Este repo **no** es el código de Dracky. Solo estado, handoff e incidentes.
 
 1. [STATUS.md](STATUS.md) — estado actual (lab + Cachy)
 2. [LOG.md](LOG.md) — historial corto
-3. [CACHY.md](CACHY.md) — dual boot, Clavis, bookmarks
-4. [SCRIPT_IA.md](SCRIPT_IA.md) — reglas de handoff
-5. [INCIDENT_HERMES_ROLLBACK.md](INCIDENT_HERMES_ROLLBACK.md) — si hablas de passwords/VM rota
+3. [CACHY.md](CACHY.md) — dual boot, host y Tailscale
+4. [CONTROL_PC.md](CONTROL_PC.md) — control remoto del PC CachyOS (allowlist y comandos)
+5. [SCRIPT_IA.md](SCRIPT_IA.md) — reglas de handoff
+6. [INCIDENT_HERMES_ROLLBACK.md](INCIDENT_HERMES_ROLLBACK.md) — si hablas de passwords/VM rota
 
 ## Frase para arrancar (Claude / Grok)
 
-```
+~~~text
 Lee el repo https://github.com/adrianodemoraissames882-del/ai-bridge
-Archivos: STATUS.md, LOG.md, CACHY.md, SCRIPT_IA.md
+Archivos: STATUS.md, LOG.md, CACHY.md, CONTROL_PC.md, SCRIPT_IA.md
 Continúa desde Pendiente en STATUS. No toques el repo dracky (Lovable).
-```
+~~~
 
 ## Estructura
 
@@ -30,7 +31,8 @@ Continúa desde Pendiente en STATUS. No toques el repo dracky (Lovable).
 |---------|-----|
 | STATUS.md | Estado operativo |
 | LOG.md | Historial corto |
-| CACHY.md | Host CachyOS / Clavis / Brave |
+| CACHY.md | Host CachyOS / dual boot / Tailscale |
+| CONTROL_PC.md | Control remoto del host CachyOS mediante allowlist |
 | INCIDENT_HERMES_ROLLBACK.md | Fallos Hermes/WebUI/VBox |
 | RESTORE.md | Recuperación lab |
 | SOUL.md / MEMORY.md | Personalidad y memoria larga |
