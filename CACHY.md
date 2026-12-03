@@ -165,6 +165,7 @@ Se instalaron `scrcpy` y `android-tools` mediante pacman con la intención de co
 ### Software retirado o pendiente
 
 - **Noctalia 5.5.0-1.1:** desinstalado.
+- **Clavis:** desinstalado; la decisión registrada fue no volver a instalarlo salvo petición expresa de Adri.
 - `yazi` y `cava`: interés expresado, pero no consta que estén instalados.
 - Fondos de vídeo oscuros tipo Spirit Tree: idea estética; no registrar como implementada.
 - Brave: se añadió al diseño del control remoto del PC, pero su instalación local no se ha verificado en esta documentación.

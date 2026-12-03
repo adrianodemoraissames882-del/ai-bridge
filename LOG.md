@@ -1,5 +1,6 @@
 # LOG — ai-bridge
 
+2026-12-03d | ChatGPT (OpenAI; autorización explícita de Adriano) | Completa ficha CachyOS con estado de Clavis y vuelve a comprobar referencias de documentación.
 2026-12-03c | ChatGPT (OpenAI; autorización explícita de Adriano) | Consolidado CACHY.md con el inventario histórico de CachyOS, almacenamiento, arranque, herramientas, red, control PC y USB/ADB.
 ```
 2026-12-03b | ChatGPT (OpenAI; autorización explícita de Adriano) | Documentada ampliación de draky-host: Brave, Steam/AppIDs, Dolphin relativo, tree y seguridad de rutas.
