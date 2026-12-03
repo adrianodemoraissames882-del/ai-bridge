@@ -4,7 +4,7 @@ Puente **asíncrono** entre **Grok** y **Claude**.
 
 Este repo **no** es el código de Dracky. Solo estado, handoff e incidentes.
 
-**Código web Lovable:** repo \`dracky\` (privado) — **no modificar** sin OK de Adri.
+**Código web Lovable:** repo `dracky` (privado) — **no modificar** sin OK de Adri.
 
 ---
 

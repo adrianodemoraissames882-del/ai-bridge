@@ -1,23 +1,23 @@
 # STATUS — Dracky / lab / CachyOS
 
 > **Regla doble agente:** STATUS + LOG en cada avance.
-> **NO** tocar repo \`dracky\` (Lovable) sin OK explícito de Adri.
+> **NO** tocar repo `dracky` (Lovable) sin OK explícito de Adri.
 
 ## Última mano
 
 - **Quién:** ChatGPT (OpenAI), con autorización explícita de Adriano
 - **Cuándo:** 2026-12-03
-- **Qué:** documentación actualizada para la ampliación de \`~/bin/draky-host\` en CachyOS: Brave, Steam, Dolphin con ruta relativa, árbol de archivos y lanzamiento de juegos por AppID. La autoría de esta actualización queda firmada en \`CONTROL_PC.md\`.
+- **Qué:** documentación actualizada para la ampliación de `~/bin/draky-host` en CachyOS: Brave, Steam, Dolphin con ruta relativa, árbol de archivos y lanzamiento de juegos por AppID. La autoría de esta actualización queda firmada en `CONTROL_PC.md`.
 
 ## Control PC — base verificada ✅
 
 | Capa | Qué es | Estado |
 |------|--------|--------|
-| SSH Tailscale VM→Cachy | \`adriano@100.99.177.2\` | ✅ |
-| Allowlist host | \`/home/adriano/bin/draky-host\` | ✅ |
-| Atajo VM | \`~/bin/pc\` | ✅ según documentación previa |
-| GUI Wayland | \`systemd-run --user\` + DBUS/XDG | ✅ |
-| Skill Hermes | \`control-pc\` v1.1 | ✅ |
+| SSH Tailscale VM→Cachy | `adriano@100.99.177.2` | ✅ |
+| Allowlist host | `/home/adriano/bin/draky-host` | ✅ |
+| Atajo VM | `~/bin/pc` | ✅ según documentación previa |
+| GUI Wayland | `systemd-run --user` + DBUS/XDG | ✅ |
+| Skill Hermes | `control-pc` v1.1 | ✅ |
 | Prueba agente | Hermes chat → open konsole | ✅ ventana nueva |
 | Instantánea VB | lab-ok control-pc GUI | ✅ (Adri) |
 
@@ -29,13 +29,13 @@ La ampliación del script se preparó y documentó por ChatGPT (OpenAI), con aut
 
 | Nueva capacidad | Comando |
 |-----------------|---------|
-| Abrir Brave | \`~/bin/draky-host open brave\` |
-| Abrir Steam | \`~/bin/draky-host open steam\` |
-| Abrir Dolphin en HOME | \`~/bin/draky-host open dolphin\` |
-| Abrir Dolphin en Descargas | \`~/bin/draky-host open dolphin Descargas\` |
-| Ver árbol de HOME | \`~/bin/draky-host tree . 2\` |
-| Ver listado de una carpeta | \`~/bin/draky-host ls Documentos\` |
-| Lanzar juego por alias o AppID | \`~/bin/draky-host steam-game ALIAS_O_APPID\` |
+| Abrir Brave | `~/bin/draky-host open brave` |
+| Abrir Steam | `~/bin/draky-host open steam` |
+| Abrir Dolphin en HOME | `~/bin/draky-host open dolphin` |
+| Abrir Dolphin en Descargas | `~/bin/draky-host open dolphin Descargas` |
+| Ver árbol de HOME | `~/bin/draky-host tree . 2` |
+| Ver listado de una carpeta | `~/bin/draky-host ls Documentos` |
+| Lanzar juego por alias o AppID | `~/bin/draky-host steam-game ALIAS_O_APPID` |
 
 Alias Steam incluidos:
 
@@ -47,9 +47,9 @@ Alias Steam incluidos:
 | Geometry Dash | 322170 |
 | Devil May Cry 5 | 601150 |
 
-Se conservan los comandos anteriores: \`status\`, \`ls\`, \`open firefox/konsole/dolphin/code\`, \`run-script\` y \`help\`.
+Se conservan los comandos anteriores: `status`, `ls`, `open firefox/konsole/dolphin/code`, `run-script` y `help`.
 
-**Seguridad de rutas:** las rutas de archivos y Dolphin se limitan a HOME, se canonicalizan y se rechazan rutas absolutas, componentes \`..\` y enlaces simbólicos que salgan de HOME. Los scripts siguen limitados a \`~/DrakyHost/allowed/\`. No se añade shell libre.
+**Seguridad de rutas:** las rutas de archivos y Dolphin se limitan a HOME, se canonicalizan y se rechazan rutas absolutas, componentes `..` y enlaces simbólicos que salgan de HOME. Los scripts siguen limitados a `~/DrakyHost/allowed/`. No se añade shell libre.
 
 **Validación pendiente de registrar:** aún no hay resultados guardados en el repo de pruebas de Brave, Steam, los cinco alias/AppIDs, Dolphin con subcarpeta y los rechazos de rutas externas. No marcar esas pruebas como verificadas hasta registrar sus resultados.
 
@@ -57,19 +57,19 @@ Se conservan los comandos anteriores: \`status\`, \`ls\`, \`open firefox/konsole
 
 | Acción | Comando |
 |--------|---------|
-| Estado (host, RAM, disco, uptime) | \`~/bin/pc status\` |
-| Listar HOME o subcarpeta relativa | \`~/bin/pc ls .\` / \`ls Documentos\` |
-| Abrir Konsole | \`~/bin/pc open konsole\` |
-| Abrir Firefox / Brave | \`~/bin/pc open firefox\` / \`open brave\` |
-| Abrir Steam | \`~/bin/pc open steam\` |
-| Abrir Dolphin | \`~/bin/pc open dolphin [ruta-relativa]\` |
-| Ver árbol | \`~/bin/pc tree [ruta-relativa] [nivel 1-4]\` |
-| Lanzar juego Steam | \`~/bin/pc steam-game ALIAS_O_APPID\` |
-| Abrir VS Code / Codium | \`~/bin/pc open code\` |
-| Script autorizado | \`~/bin/pc run-script NOMBRE\` |
-| Ayuda | \`~/bin/pc help\` |
+| Estado (host, RAM, disco, uptime) | `~/bin/pc status` |
+| Listar HOME o subcarpeta relativa | `~/bin/pc ls .` / `ls Documentos` |
+| Abrir Konsole | `~/bin/pc open konsole` |
+| Abrir Firefox / Brave | `~/bin/pc open firefox` / `open brave` |
+| Abrir Steam | `~/bin/pc open steam` |
+| Abrir Dolphin | `~/bin/pc open dolphin [ruta-relativa]` |
+| Ver árbol | `~/bin/pc tree [ruta-relativa] [nivel 1-4]` |
+| Lanzar juego Steam | `~/bin/pc steam-game ALIAS_O_APPID` |
+| Abrir VS Code / Codium | `~/bin/pc open code` |
+| Script autorizado | `~/bin/pc run-script NOMBRE` |
+| Ayuda | `~/bin/pc help` |
 
-**Prohibido por diseño:** shell libre, \`sudo\`, borrado arbitrario, rutas absolutas, escapes con \`..\`, shutdown y scripts fuera de la carpeta autorizada.
+**Prohibido por diseño:** shell libre, `sudo`, borrado arbitrario, rutas absolutas, escapes con `..`, shutdown y scripts fuera de la carpeta autorizada.
 
 ## Fase 5 — Agente e Investigación
 
@@ -83,4 +83,4 @@ Se conservan los comandos anteriores: \`status\`, \`ls\`, \`open firefox/konsole
 
 ## Mensaje para la siguiente IA
 
-La arquitectura base del Control PC ya estaba verificada. La ampliación de \`draky-host\` está documentada en \`CONTROL_PC.md\`; antes de dar sus nuevas opciones por verificadas, registra las pruebas de Brave, Steam/AppIDs, Dolphin, tree y rutas denegadas. Después continúa con MCP read-only. No modifiques el wrapper de la VM ni el repo \`dracky\` sin autorización.
+La arquitectura base del Control PC ya estaba verificada. La ampliación de `draky-host` está documentada en `CONTROL_PC.md`; antes de dar sus nuevas opciones por verificadas, registra las pruebas de Brave, Steam/AppIDs, Dolphin, tree y rutas denegadas. Después continúa con MCP read-only. No modifiques el wrapper de la VM ni el repo `dracky` sin autorización.
