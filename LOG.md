@@ -1,6 +1,7 @@
 # LOG — ai-bridge
 
 ```
+2026-12-04h | ChatGPT (OpenAI) | Tres especialistas Hermes completaron una delegación paralela; auditados resultados y propuesta de arquitectura; cambios de implementación pendientes de aprobación.
 2026-12-04g | ChatGPT (OpenAI) | Creado AGENT_TEAM.md: borrador de orquestador + especialistas Documentación/Programación/Investigación; prueba combinada de 3 pendiente.
 2026-12-04f | ChatGPT (OpenAI) | Primera prueba real de 2 subagentes Hermes paralelos superada; transcripts auditados, cero escrituras/terminal; queda pendiente probar 3.
 2026-12-04e | ChatGPT (OpenAI) | Revisada documentación oficial Hermes Delegation; preparado test read-only con 2 subagentes sin cambiar max_concurrent_children.
