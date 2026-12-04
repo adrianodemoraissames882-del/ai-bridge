@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-04
-- **Qué:** validación ampliada de `lab-fs` desde Hermes. Lectura de documentos anidados, listado del laboratorio, árbol de directorios y lectura múltiple de 11 Markdown completadas. Detectada la limitación: `search_files` busca rutas/nombres por glob, no texto dentro de archivos. No se modificó ningún archivo de `~/dracky-lab`.
+- **Qué:** validación ampliada de `lab-fs` y revisión técnica de candidatos para búsqueda de contenido. `lab-fs` funciona para lectura/listado; `search_files` solo busca nombres/rutas por glob. No se instaló otro MCP porque los candidatos revisados presentan limitaciones de confinamiento o runtime.
 
 ## MCP
 
@@ -49,6 +49,15 @@ La revisión de contenido encontró el identificador `draky-host` y los comandos
 
 **Importante sobre memoria:** `~/dracky-lab/memory/MEMORY.md` es un documento de trabajo, no la memoria viva que Hermes inyecta. Esa memoria está separada en `~/.hermes/memories/MEMORY.md` y `~/.hermes/memories/USER.md`. No sobrescribirla copiando SOUL.
 
+## Revisión de búsqueda de contenido — 2026-12-04
+
+Se revisaron tres opciones:
+- **`mcp-rg-search` (Fastunbeaten):** encaja en runtime (Node ≥20) y solo expone `search_content`; MIT, sin dependencias npm de terceros, utiliza `rg` y tiene límites de escaneo y exclusión predeterminada de varios secretos. **No instalar todavía:** el parámetro `path` acepta cualquier ruta legible; el código no impone una allowlist del laboratorio. El proyecto declara validación en Windows y otros sistemas no verificados. Requeriría aislarlo (por ejemplo, contenedor montando exclusivamente el lab como solo lectura) o modificarlo para fijar/validar el root.
+- **`@j0hanz/filesystem-mcp`:** ofrece `grep`, roots explícitos y `--read-only`, con licencia MIT y actividad reciente. **No instalar ahora:** requiere Node.js ≥24; la última versión comunicada en la VM era Node 22.22.1. Además, expone bastantes herramientas, por lo que Hermes debería permitir solo las necesarias.
+- **`mcp-filesearch` (GwylimWilliams):** root-scoped y read-only según su diseño, pero el propio proyecto está todavía en construcción y la ficha consultada dice que la superficie de búsqueda no está completa. No elegirlo como dependencia operativa.
+
+**Decisión:** conservar `lab-fs` actual. Para 11 Markdown, `read_multiple_files` es suficiente; no justificar un servidor adicional hasta que el laboratorio crezca o la búsqueda sea una necesidad frecuente. No ejecutar instalaciones ni actualizar Node por ahora.
+
 ## Control PC — base + ampliación
 
 | Capa | Estado |
@@ -78,11 +87,11 @@ Adri compartió el código del tracker v14: **183 tareas únicas**, repartidas e
 
 ## Pendiente — orden recomendado
 
-1. **Decidir si necesitamos búsqueda de contenido dentro de lab-fs.** Si sí, evaluar un mecanismo MCP dedicado a grep/ripgrep, con alcance limitado a `/home/adri/dracky-lab` y solo lectura; no instalar nada sin revisar mantenimiento, código y permisos.
-2. **Definir el propósito del segundo MCP** antes de instalarlo. Puede resolver búsqueda de contenido si esa necesidad se confirma; evitar añadir servidores que dupliquen capacidades.
-3. **Subagentes:** diseñar y probar primero con un máximo de 2 simultáneos; no asumir que ya están activos.
+1. **Subagentes:** diseñar y probar primero con un máximo de 2 simultáneos; no asumir que ya están activos.
+2. Seguir poblando/revisando `~/dracky-lab` solo cuando Adri indique el próximo contenido y permita la escritura correspondiente.
+3. Reconsiderar MCP de búsqueda de contenido cuando haya más documentos o se repita la necesidad. Exigir root fijo/confinado y modo de solo lectura; no actualizar Node solo por una herramienta opcional.
 4. Después, actualizar el tracker desde su propia aplicación cuando se confirme el estado real de cada tarea.
 
 ## Mensaje para la siguiente IA
 
-`lab-fs` está validado para lectura/listado y lectura múltiple. Su `search_files` es glob de nombres/rutas, NO búsqueda de contenido. No tocar `~/dracky-lab` sin autorización, no activar herramientas de escritura MCP y no tocar el repo `dracky` (Lovable). Antes de instalar el segundo MCP, definir si debe añadir búsqueda de contenido u otra capacidad concreta.
+`lab-fs` está validado para lectura/listado y lectura múltiple. Su `search_files` es glob de nombres/rutas, NO búsqueda de contenido. Se evaluaron candidatos de grep: no instalar todavía por riesgo de acceso fuera del lab o requisito Node 24. Siguiente trabajo recomendado: diseñar una prueba pequeña de subagentes (máximo 2) sin tocar el repo `dracky` (Lovable) ni habilitar escrituras MCP.
