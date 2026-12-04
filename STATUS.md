@@ -87,11 +87,11 @@ Adri compartió el código del tracker v14: **183 tareas únicas**, repartidas e
 
 ## Pendiente — orden recomendado
 
-1. **Subagentes:** diseñar y probar primero con un máximo de 2 simultáneos; no asumir que ya están activos.
+1. **Subagentes:** probar exactamente 2 tareas independientes mediante `delegate_task(tasks=[...])`, solo lectura MCP de `lab-fs`; no cambiar `config.yaml` ni el límite global. Cada hijo debe recibir en `context` la ruta completa y las restricciones, porque no hereda el historial del padre. Verificar que ambos devuelven resumen y no modifican archivos.
 2. Seguir poblando/revisando `~/dracky-lab` solo cuando Adri indique el próximo contenido y permita la escritura correspondiente.
 3. Reconsiderar MCP de búsqueda de contenido cuando haya más documentos o se repita la necesidad. Exigir root fijo/confinado y modo de solo lectura; no actualizar Node solo por una herramienta opcional.
 4. Después, actualizar el tracker desde su propia aplicación cuando se confirme el estado real de cada tarea.
 
 ## Mensaje para la siguiente IA
 
-`lab-fs` está validado para lectura/listado y lectura múltiple. Su `search_files` es glob de nombres/rutas, NO búsqueda de contenido. Se evaluaron candidatos de grep: no instalar todavía por riesgo de acceso fuera del lab o requisito Node 24. Siguiente trabajo recomendado: diseñar una prueba pequeña de subagentes (máximo 2) sin tocar el repo `dracky` (Lovable) ni habilitar escrituras MCP.
+`lab-fs` está validado para lectura/listado y lectura múltiple. Su `search_files` es glob de nombres/rutas, NO búsqueda de contenido. Se evaluaron candidatos de grep: no instalar todavía por riesgo de acceso fuera del lab o requisito Node 24. Siguiente trabajo: probar exactamente 2 subagentes con `delegate_task(tasks=[...])`, en tareas de lectura separadas de `docs/PROJECT.md` y `modes/RUNICO.md`, usando solo herramientas de lectura de `lab-fs`. No cambiar `config.yaml`, no habilitar escritura y no tocar el repo `dracky` (Lovable).
