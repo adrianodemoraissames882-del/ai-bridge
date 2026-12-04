@@ -13,22 +13,39 @@ hermes mcp add lab-fs \
 
 Root: `/home/adri/dracky-lab`
 
-Estado compartido:
+### Configuración y permisos
+
 - `hermes mcp list`: `lab-fs` enabled (10 herramientas de lectura).
-- `hermes mcp test lab-fs`: conexión correcta; 14 tools descubiertas por el servidor antes de aplicar la selección.
-- Prueba en Hermes chat: `list_allowed_directories`, `list_directory` y `read_text_file` funcionaron sobre el laboratorio.
-- Se leyó `SOUL.md` y se listó `modes/`.
-- La escritura sigue deshabilitada: `write_file`, `edit_file`, `create_directory`, `move_file`.
+- `hermes mcp test lab-fs`: conexión correcta; el servidor descubrió 14 herramientas antes de aplicar la selección.
+- Herramientas permitidas: lectura, listado, árbol, búsqueda por glob y metadatos.
+- Escritura deshabilitada: `write_file`, `edit_file`, `create_directory`, `move_file`.
 
-Contenido del laboratorio reportado por Adri:
-- `README.md`, `SOUL.md`
+### Pruebas desde Hermes chat
+
+| Herramienta | Prueba | Resultado |
+|---|---|---|
+| `read_text_file` | `docs/PROJECT.md` | ✅ |
+| `read_text_file` | `modes/RUNICO.md` | ✅ |
+| `list_directory` | raíz del laboratorio | ✅ |
+| `directory_tree` | árbol completo | ✅ |
+| `read_multiple_files` | 11 Markdown | ✅ |
+| `search_files` | patrones glob / nombres | ✅ |
+| `search_files` | búsqueda de texto dentro de archivos | ❌ No es su función |
+
+**Limitación confirmada:** `search_files` busca archivos/directorios por patrones glob relativos al directorio de trabajo. No es equivalente a `grep`/ripgrep y no busca dentro del contenido. El patrón `**/*.md` permitió identificar las 11 rutas Markdown. Para buscar el contenido del término se leyeron los 11 Markdown con `read_multiple_files` y se revisaron los textos devueltos; esto es viable para un laboratorio pequeño, pero no escala a cientos de ficheros.
+
+### Estructura observada
+
+- Raíz: `README.md`, `SOUL.md`
 - `docs/PROJECT.md`
-- `modes/README.md` y los cinco ficheros de modo: `RUNICO.md`, `FULMINEO.md`, `IGNEO.md`, `ARCANO.md`, `ETEREO.md`
-- `notes/` con nota fechada
+- `modes/README.md` y cinco modos: `RUNICO.md`, `FULMINEO.md`, `IGNEO.md`, `ARCANO.md`, `ETEREO.md`
 - `memory/MEMORY.md`
-- `exports/`
+- `notes/2026-12-04.md`
+- `exports/` vacío
 
-La presencia de `memory/MEMORY.md` bajo `dracky-lab` no significa que sea la memoria viva de Hermes. Esta vive en `~/.hermes/memories/`.
+Hermes pudo leer SOUL y los documentos anidados solicitados. La lectura no demuestra que todos estos documentos estén sincronizados con Open WebUI o con la memoria viva de Hermes.
+
+**Nota de grafía:** `draky-host` y `/draky` son identificadores/comandos técnicos; la personalidad se denomina **Dracky**.
 
 ## recovery_fs
 
@@ -36,6 +53,4 @@ Servidor preexistente, 4 herramientas seleccionadas y enabled. No se ha document
 
 ## Siguiente paso
 
-1. Probar lectura y búsqueda en documentos anidados de `lab-fs` desde Hermes.
-2. Definir qué debe resolver el segundo MCP antes de instalarlo.
-3. Mantener los permisos mínimos y no habilitar escritura hasta que exista una necesidad concreta.
+Antes de instalar un segundo MCP, decidir qué capacidad falta realmente. La necesidad técnica identificada es búsqueda de contenido (grep/ripgrep) dentro del root del laboratorio. Evaluar primero opciones de solo lectura y su alcance; no habilitar escritura.
