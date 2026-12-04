@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-04
-- **Qué:** validación ampliada de `lab-fs` y revisión técnica de candidatos para búsqueda de contenido. `lab-fs` funciona para lectura/listado; `search_files` solo busca nombres/rutas por glob. No se instaló otro MCP porque los candidatos revisados presentan limitaciones de confinamiento o runtime.
+- **Qué:** validación de `lab-fs`, revisión de búsqueda de contenido y primera prueba real de dos subagentes Hermes en paralelo. Ambos completaron tareas independientes de lectura; transcripts revisados, cero escrituras/terminal. No se instaló otro MCP.
 
 ## MCP
 
@@ -72,7 +72,7 @@ Se revisaron tres opciones:
 |---|------|--------|
 | 1 | Investigador autónomo | ✅ según estado anterior registrado |
 | 2 | MCP servers | ✅ `lab-fs` read-only conectado y probado; `recovery_fs` preexistente |
-| 3 | Subagentes ×2 | ⬜ |
+| 3 | Subagentes (prueba de 2 simultáneos) | 🟡 2 completados en paralelo; falta validar el objetivo del tracker de hasta 3 |
 | 4 | Control PC | ✅ base + skill en VM |
 | 5 | Open WebUI Tools | ⬜ opcional |
 
@@ -87,11 +87,22 @@ Adri compartió el código del tracker v14: **183 tareas únicas**, repartidas e
 
 ## Pendiente — orden recomendado
 
-1. **Subagentes:** probar exactamente 2 tareas independientes mediante `delegate_task(tasks=[...])`, solo lectura MCP de `lab-fs`; no cambiar `config.yaml` ni el límite global. Cada hijo debe recibir en `context` la ruta completa y las restricciones, porque no hereda el historial del padre. Verificar que ambos devuelven resumen y no modifican archivos.
+1. **Subagentes:** primera prueba de 2 simultáneos superada (delegation_id `deleg_bdab1ede`; 8.81 s y 13.62 s; lote 13.74 s). Siguiente validación opcional: probar 3 simultáneos para completar el alcance máximo del tracker. No cambiar `config.yaml` ni el límite global.
 2. Seguir poblando/revisando `~/dracky-lab` solo cuando Adri indique el próximo contenido y permita la escritura correspondiente.
 3. Reconsiderar MCP de búsqueda de contenido cuando haya más documentos o se repita la necesidad. Exigir root fijo/confinado y modo de solo lectura; no actualizar Node solo por una herramienta opcional.
 4. Después, actualizar el tracker desde su propia aplicación cuando se confirme el estado real de cada tarea.
 
+## Prueba de subagentes — 2026-12-04
+
+- Delegación: `deleg_bdab1ede`.
+- Hijo 1: documentación / `docs/PROJECT.md`; completado en 8.81 s.
+- Hijo 2: personalidad / `modes/RUNICO.md`; completado en 13.62 s.
+- Lote: 13.74 s de reloj; ejecución paralela real.
+- Auditoría de transcripts: 2 llamadas MCP de lectura del lab-fs para el hijo 1 y 5 para el hijo 2. También usaron `tool_describe` para cargar esquemas MCP. Sin terminal, web, ejecución general ni herramientas de escritura. Cero errores y resultados recibidos por el agente principal.
+- Verificación adicional con `get_file_info`: los mtime de `PROJECT.md` y `RUNICO.md` precedían la prueba; no se modificaron.
+- Matiz: el hijo 2 amplió su lectura a `modes/README.md`, el listado de `modes/` y `SOUL.md` para explicar la herencia de personalidad; permaneció en lectura MCP.
+- Resultado: capacidad de 2 subagentes simultáneos demostrada. No se ha probado 3 simultáneos, así que el objetivo completo de hasta 3 del tracker no se declara cerrado.
+
 ## Mensaje para la siguiente IA
 
-`lab-fs` está validado para lectura/listado y lectura múltiple. Su `search_files` es glob de nombres/rutas, NO búsqueda de contenido. Se evaluaron candidatos de grep: no instalar todavía por riesgo de acceso fuera del lab o requisito Node 24. Siguiente trabajo: probar exactamente 2 subagentes con `delegate_task(tasks=[...])`, en tareas de lectura separadas de `docs/PROJECT.md` y `modes/RUNICO.md`, usando solo herramientas de lectura de `lab-fs`. No cambiar `config.yaml`, no habilitar escritura y no tocar el repo `dracky` (Lovable).
+`lab-fs` validado para lectura/listado y lectura múltiple. `search_files` es glob de nombres/rutas, NO búsqueda de contenido. Dos subagentes Hermes ya se ejecutaron en paralelo y sus transcripts fueron auditados; `tool_describe` fue usado para cargar esquemas además de las tools MCP de lectura. Próximo paso: opcionalmente probar 3 simultáneos para cubrir el alcance del tracker. No cambiar `config.yaml`, no habilitar escritura ni tocar el repo `dracky` (Lovable).
