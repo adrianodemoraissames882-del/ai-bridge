@@ -16,6 +16,7 @@ Este repo **no** es el código de Dracky. Solo estado, handoff e incidentes.
 4. [CONTROL_PC.md](CONTROL_PC.md) — control remoto del PC CachyOS (allowlist y comandos)
 5. [SCRIPT_IA.md](SCRIPT_IA.md) — reglas de handoff
 6. [INCIDENT_HERMES_ROLLBACK.md](INCIDENT_HERMES_ROLLBACK.md) — si hablas de passwords/VM rota
+7. [AGENT_TEAM.md](AGENT_TEAM.md) — diseño inicial del equipo multiagente Dracky
 
 ## Frase para arrancar (Claude / Grok)
 
@@ -30,6 +31,7 @@ Continúa desde Pendiente en STATUS. No toques el repo dracky (Lovable).
 | Archivo | Uso |
 |---------|-----|
 | STATUS.md | Estado operativo |
+| AGENT_TEAM.md | Roles, flujo y seguridad del equipo multiagente |
 | LOG.md | Historial corto |
 | CACHY.md | Host CachyOS / dual boot / Tailscale |
 | CONTROL_PC.md | Control remoto del host CachyOS mediante allowlist |
