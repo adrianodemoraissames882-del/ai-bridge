@@ -1,6 +1,7 @@
 # LOG — ai-bridge
 
 ```
+2026-12-04e | ChatGPT (OpenAI) | Revisada documentación oficial Hermes Delegation; preparado test read-only con 2 subagentes sin cambiar max_concurrent_children.
 2026-12-04d | ChatGPT (OpenAI) | Evaluados MCP de búsqueda de contenido; no se instala por falta de confinamiento root verificado o requisito Node 24.
 2026-12-04c | ChatGPT (OpenAI) | Hermes valida lab-fs: PROJECT/RUNICO, árbol, listado y 11 Markdown; documentada limitación de search_files (glob, no grep).
 2026-12-04b | ChatGPT (OpenAI) | Reconciliado STATUS/MCP con el estado compartido de ~/dracky-lab; documentado alcance del tracker v14 (183 tareas, sin duplicarlo).
