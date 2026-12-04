@@ -72,7 +72,7 @@ Se revisaron tres opciones:
 |---|------|--------|
 | 1 | Investigador autónomo | ✅ según estado anterior registrado |
 | 2 | MCP servers | ✅ `lab-fs` read-only conectado y probado; `recovery_fs` preexistente |
-| 3 | Subagentes (prueba de 2 simultáneos) | 🟡 2 completados en paralelo; falta validar el objetivo del tracker de hasta 3 |
+| 3 | Subagentes (hasta 3 simultáneos) | 🟡 2 completados; siguiente prueba combinada con 3 especialistas pendiente |
 | 4 | Control PC | ✅ base + skill en VM |
 | 5 | Open WebUI Tools | ⬜ opcional |
 
@@ -87,10 +87,16 @@ Adri compartió el código del tracker v14: **183 tareas únicas**, repartidas e
 
 ## Pendiente — orden recomendado
 
-1. **Subagentes:** primera prueba de 2 simultáneos superada (delegation_id `deleg_bdab1ede`; 8.81 s y 13.62 s; lote 13.74 s). Siguiente validación opcional: probar 3 simultáneos para completar el alcance máximo del tracker. No cambiar `config.yaml` ni el límite global.
+1. **Prueba combinada de 3 especialistas:** lanzar una única delegación paralela (documentación, programación e investigación) para validar 3 subagentes y recoger propuestas para el diseño del equipo. No cambiar `config.yaml`, toolsets ni límites globales. Ver `AGENT_TEAM.md`.
 2. Seguir poblando/revisando `~/dracky-lab` solo cuando Adri indique el próximo contenido y permita la escritura correspondiente.
 3. Reconsiderar MCP de búsqueda de contenido cuando haya más documentos o se repita la necesidad. Exigir root fijo/confinado y modo de solo lectura; no actualizar Node solo por una herramienta opcional.
 4. Después, actualizar el tracker desde su propia aplicación cuando se confirme el estado real de cada tarea.
+
+## Diseño multiagente — 2026-12-04
+
+- Borrador inicial en [AGENT_TEAM.md](AGENT_TEAM.md): orquestador Dracky + especialistas de documentación, programación e investigación.
+- Define contrato de delegación, flujo, aprobación humana y límites de seguridad. No crea skills, perfiles ni automatizaciones.
+- Primera prueba combinada pendiente: tres especialistas independientes en una misma llamada; solo lectura, sin terminal ni cambios de archivos.
 
 ## Prueba de subagentes — 2026-12-04
 
@@ -105,4 +111,4 @@ Adri compartió el código del tracker v14: **183 tareas únicas**, repartidas e
 
 ## Mensaje para la siguiente IA
 
-`lab-fs` validado para lectura/listado y lectura múltiple. `search_files` es glob de nombres/rutas, NO búsqueda de contenido. Dos subagentes Hermes ya se ejecutaron en paralelo y sus transcripts fueron auditados; `tool_describe` fue usado para cargar esquemas además de las tools MCP de lectura. Próximo paso: opcionalmente probar 3 simultáneos para cubrir el alcance del tracker. No cambiar `config.yaml`, no habilitar escritura ni tocar el repo `dracky` (Lovable).
+Leer [AGENT_TEAM.md](AGENT_TEAM.md). La prueba de 2 subagentes ya está superada; ahora ejecutar una delegación simultánea de 3 especialistas (documentación, programación e investigación), todos en modo de solo lectura y sin terminal. Usar sus informes para consolidar el diseño, no para escribir skills/permisos. Auditar solapamiento temporal y transcripciones. No cambiar `config.yaml`, no habilitar escritura ni tocar el repo `dracky` (Lovable).
