@@ -1,6 +1,7 @@
 # LOG — ai-bridge
 
 ```
+2026-12-04b | ChatGPT (OpenAI) | Reconciliado STATUS/MCP con el estado compartido de ~/dracky-lab; documentado alcance del tracker v14 (183 tareas, sin duplicarlo).
 2026-12-04a | Grok | MCP lab-fs: 10 tools lectura, test hermes chat OK (list+read README).
 2026-12-03d | ChatGPT (OpenAI; auth Adri) | CACHY.md + Clavis refs.
 2026-12-03c | ChatGPT (OpenAI; auth Adri) | Inventario CachyOS consolidado.
