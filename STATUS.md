@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-04
-- **Qué:** validación de `lab-fs`, revisión de búsqueda de contenido y primera prueba real de dos subagentes Hermes en paralelo. Ambos completaron tareas independientes de lectura; transcripts revisados, cero escrituras/terminal. No se instaló otro MCP.
+- **Qué:** prueba combinada de tres especialistas Hermes (Documentación, Programación, Investigación) completada en paralelo y auditada. Tres resultados llegaron al orquestador; cero escrituras/terminal. Se recibió propuesta de arquitectura, pendiente de aprobación de Adri. No se modificó lab, configuración ni código Lovable.
 
 ## MCP
 
@@ -92,6 +92,19 @@ Adri compartió el código del tracker v14: **183 tareas únicas**, repartidas e
 3. Reconsiderar MCP de búsqueda de contenido cuando haya más documentos o se repita la necesidad. Exigir root fijo/confinado y modo de solo lectura; no actualizar Node solo por una herramienta opcional.
 4. Después, actualizar el tracker desde su propia aplicación cuando se confirme el estado real de cada tarea.
 
+## Prueba de tres especialistas — 2026-12-04
+
+- Delegación: `deleg_712931d9`, una única llamada con tres tareas.
+- `sa-0-79f2b4fe` Documentación: completed, 18.22 s, 6 api_calls.
+- `sa-1-bc406627` Programación: completed, 9.53 s, 5 api_calls.
+- `sa-2-5aacddb5` Investigación: completed, 15.30 s, 5 api_calls.
+- Lote: 18.26 s de reloj; suma de tiempos individuales 43.05 s. Los tres empezaron a las 16:18:58; hubo llamadas de lectura solapadas y un hijo terminó mientras otro seguía activo. Evidencia de paralelismo real.
+- Auditoría: transcripciones revisadas. Solo lectura MCP de `lab-fs` para archivos locales; `tool_describe` para cargar esquemas; el investigador usó `web_search` y `web_extract` (este último falló por backend search-only). Sin escrituras, terminal, ejecución de código, delegación anidada, cambio de configuración ni acceso al repo Lovable.
+- Hallazgo documental: `~/dracky-lab/memory/MEMORY.md` parece ser copia literal de `SOUL.md`, no memoria operativa curada. No modificarla hasta aprobar su propósito y destino.
+- Propuesta de reparto: un dato/un dueño; Documentación mantiene canon, Programación diseña/propone implementación, Investigación mantiene evidencia externa; Dracky orquesta y verifica. Se prefiere `INDEX.md` + `DECISIONS.md` frente a añadir además un CHANGELOG independiente (Git ya conserva historial).
+- **Estado:** capacidad para hasta 3 subagentes validada (candidata a marcar `t86` completada en el tracker), pero el tracker en Lovable no se ha modificado. La formalización del equipo y cualquier cambio en archivos/skills/permisos quedan pendientes de aprobación de Adri.
+- **Nota de cronología:** el informe final de Hermes contiene una errata aislada `16:08:58`; el batch y la secuencia de eventos indican `16:18:58`.
+
 ## Diseño multiagente — 2026-12-04
 
 - Borrador inicial en [AGENT_TEAM.md](AGENT_TEAM.md): orquestador Dracky + especialistas de documentación, programación e investigación.
@@ -111,4 +124,4 @@ Adri compartió el código del tracker v14: **183 tareas únicas**, repartidas e
 
 ## Mensaje para la siguiente IA
 
-Leer [AGENT_TEAM.md](AGENT_TEAM.md). La prueba de 2 subagentes ya está superada; ahora ejecutar una delegación simultánea de 3 especialistas (documentación, programación e investigación), todos en modo de solo lectura y sin terminal. Usar sus informes para consolidar el diseño, no para escribir skills/permisos. Auditar solapamiento temporal y transcripciones. No cambiar `config.yaml`, no habilitar escritura ni tocar el repo `dracky` (Lovable).
+La capacidad de 3 subagentes simultáneos está validada. Revisar la propuesta devuelta por Hermes junto con [AGENT_TEAM.md](AGENT_TEAM.md). No crear `INDEX.md`/`DECISIONS.md`, no transformar `memory/MEMORY.md`, no crear skills/perfiles ni habilitar permisos hasta aprobación expresa de Adri. `t86` está validada técnicamente, pero no se ha tocado el tracker de Lovable. No cambiar `config.yaml` ni tocar el repo privado `dracky`.
