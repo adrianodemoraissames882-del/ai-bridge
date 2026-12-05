@@ -26,12 +26,17 @@ Archivos: STATUS.md, LOG.md, CACHY.md, CONTROL_PC.md, SCRIPT_IA.md
 Continúa desde Pendiente en STATUS. No toques el repo dracky (Lovable).
 ~~~
 
+## Tracker
+
+- [`tracker/DrakyTracker-v14.jsx`](tracker/DrakyTracker-v14.jsx) — copia archivada del código fuente del Tracker v14. No contiene el estado vivo guardado en `window.storage`.
+
 ## Estructura
 
 | Archivo | Uso |
 |---------|-----|
 | STATUS.md | Estado operativo |
 | AGENT_TEAM.md | Roles, flujo y seguridad del equipo multiagente |
+| tracker/ | Copias versionadas del código del tracker |
 | LOG.md | Historial corto |
 | CACHY.md | Host CachyOS / dual boot / Tailscale |
 | CONTROL_PC.md | Control remoto del host CachyOS mediante allowlist |
