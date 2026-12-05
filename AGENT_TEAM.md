@@ -1,9 +1,10 @@
-# Equipo multiagente Dracky — diseño inicial
+# Equipo multiagente Dracky — arquitectura oficial
 
-> Estado: borrador v0.1. No es una autorización para cambiar código, configuración, permisos ni despliegues.
-> Objetivo inmediato: validar tres subagentes en paralelo y usar esa misma prueba para diseñar las tres especialidades.
+> **Estado:** oficial v1.0 — aprobado por Adri el 2026-12-05.
+> **Modo operativo inicial:** solo lectura. Sin cambios de `config.yaml`, toolsets, límites de concurrencia ni permisos de escritura.
+> **No** crear skills/perfiles/automatizaciones persistentes hasta autorización explícita adicional.
 
-## 1. Arquitectura objetivo
+## 1. Arquitectura
 
 ```text
                          Adri
@@ -115,7 +116,7 @@ Para tareas pequeñas, mantener informes breves (aprox. 150–250 palabras); amp
 
 - Los subagentes reciben contexto nuevo: no heredan el historial de conversación del principal. El contexto y objetivo de cada delegación deben incluir toda la información necesaria.
 - Los subagentes heredan las herramientas habilitadas del agente principal. No existe una selección de toolsets independiente por tarea en `delegate_task`; por tanto, las instrucciones de rol no equivalen a aislamiento técnico de permisos.
-- Mientras el flujo sea de diseño y lectura, mantener los MCP de laboratorio en solo lectura y no habilitar herramientas de escritura.
+- **Modo oficial actual:** MCP de laboratorio en solo lectura; no habilitar herramientas de escritura.
 - Para un futuro agente de programación con escritura, definir antes un entorno limitado (repo/branch/worktree/sandbox), revisión de cambios y aprobación de Adri. No confiar solo en el prompt para impedir accesos.
 - Mantener delegación plana por defecto; no habilitar delegación anidada ni aumentar concurrencia sin una necesidad y prueba explícitas.
 - No compartir secretos ni colocarlos en prompts, repositorios o logs.
@@ -127,24 +128,14 @@ Para tareas pequeñas, mantener informes breves (aprox. 150–250 palabras); amp
 - `search_files` de `lab-fs`: búsqueda de nombres/rutas mediante glob; no busca contenido dentro de archivos.
 - `recovery_fs`: servidor preexistente; no se ha cambiado.
 - El laboratorio no contiene el código privado de Lovable; la especialidad de programación no puede afirmar haber revisado esa implementación.
-- No modificar `~/.hermes/config.yaml`, toolsets, límites de concurrencia, perfiles o repositorios como parte del test.
+- No modificar `~/.hermes/config.yaml`, toolsets, límites de concurrencia, perfiles o repositorios sin autorización expresa de Adri.
 
-## 7. Primera prueba combinada (pendiente)
+## 7. Validación de capacidad
 
-Lanzar exactamente tres tareas independientes en una misma llamada de delegación:
+- 2026-12-04: prueba de 2 subagentes (`deleg_bdab1ede`) y de 3 especialistas (`deleg_712931d9`) en solo lectura, con solapamiento temporal real y auditoría de transcripts.
+- Capacidad de hasta 3 subagentes simultáneos: **validada técnicamente**.
+- Sincronizar `t86` en el tracker vivo (Lovable o app local) es responsabilidad de Adri cuando lo decida.
 
-1. **Documentación:** revisar `SOUL.md`, `README.md` y `modes/README.md`; proponer qué documentos son canónicos, cómo se actualizan y qué controles evitan contradicciones.
-2. **Programación:** revisar `docs/PROJECT.md` y `modes/README.md`; proponer el flujo de trabajo de un especialista de programación, con límites de acceso, revisión, tests y autorización. Dejar claro que no ha inspeccionado el código Lovable.
-3. **Investigación:** revisar `docs/PROJECT.md` y `notes/2026-12-04.md`; identificar decisiones/afirmaciones que requieren investigación externa y proponer un protocolo de fuentes. Usar web solo si la herramienta de búsqueda está disponible y es de solo lectura; de lo contrario, declarar la limitación.
+## 8. Criterio de ampliación
 
-Las tres tareas deben:
-- Ser de solo lectura y no modificar ningún archivo.
-- No usar terminal, ejecución de código, instalaciones ni cambios de configuración.
-- Entregar un informe breve con evidencias, herramientas y riesgos.
-- No delegar a otros agentes.
-
-La prueba se considera superada solo si los tres hijos terminan correctamente y la auditoría de sus transcripciones demuestra solapamiento temporal real. Registrar tiempos, llamadas, errores y herramientas efectivamente utilizadas. Esta prueba demuestra tres agentes simultáneos; no demuestra todavía que todos los roles estén listos para trabajo autónomo con escritura.
-
-## 8. Criterio para adoptar el diseño
-
-Tras recibir los tres informes, Dracky presenta una propuesta consolidada a Adri. No se crea ninguna skill, perfil, cron, regla automática ni permiso persistente hasta que Adri lo apruebe.
+Skills, perfiles, escritura MCP, cambios de config o permisos adicionales requieren **nueva** aprobación explícita de Adri.
