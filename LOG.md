@@ -1,6 +1,6 @@
 # LOG — ai-bridge
 
-```
+2026-12-05 | ChatGPT (OpenAI) | Aclarada la cronología de subagentes en STATUS: la prueba posterior de 3 especialistas prevalece sobre la prueba inicial de 2.
 2026-12-05 | ChatGPT (OpenAI) | Archivada copia candidata del Tracker v14 con bloque final; investigación de alternativas open source para sus fases y nueve apps del vídeo; sin modificar la app viva ni el progreso.
 2026-12-05 | ChatGPT (OpenAI) | Reconciliado STATUS: tres subagentes simultáneos ya validados; pendiente solo sincronizar t86 en el tracker vivo y aprobar implementación.
 2026-12-05 | ChatGPT (OpenAI) | Recuperado y archivado Tracker v14 en tracker/DrakyTracker-v14.jsx; sin alterar datos vivos ni repo privado dracky.
@@ -20,4 +20,3 @@
 2026-12-02a | Grok | Skill control-pc verificado.
 2026-12-01a | Grok | Wrapper ~/bin/pc OK.
 2026-11-30  | Grok | Allowlist draky-host draft.
-```
