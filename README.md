@@ -28,7 +28,10 @@ Continúa desde Pendiente en STATUS. No toques el repo dracky (Lovable).
 
 ## Tracker
 
-- [`tracker/DrakyTracker-v14.jsx`](tracker/DrakyTracker-v14.jsx) — copia archivada del código fuente del Tracker v14. No contiene el estado vivo guardado en `window.storage`.
+- [`tracker/DrakyTracker-v14.jsx`](tracker/DrakyTracker-v14.jsx) — fuente original archivada.
+- [`tracker/DrakyTracker-v14-candidates.jsx`](tracker/DrakyTracker-v14-candidates.jsx) — copia separada con candidatos al final de la interfaz.
+- [`tracker/CANDIDATES.md`](tracker/CANDIDATES.md) — investigación detallada por fase, alternativas a las apps del vídeo, licencias y requisitos.
+- Ninguna copia contiene el estado vivo guardado en `window.storage`; no se ha desplegado en Lovable.
 
 ## Estructura
 
