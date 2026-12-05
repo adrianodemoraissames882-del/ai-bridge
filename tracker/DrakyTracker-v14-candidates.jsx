@@ -413,6 +413,20 @@ const CANDIDATE_GROUPS = [
         note: "Suite local de voz, dictado, transcripción y doblaje. Revisar cada licencia de modelo: el modelo predeterminado OmniVoice es no comercial."
       },
       {
+        name: "Chatterbox Multilingual",
+        repo: "resemble-ai/chatterbox",
+        url: "https://github.com/resemble-ai/chatterbox",
+        license: "MIT (código y modelo es-ES)",
+        note: "Candidato TTS especialmente interesante: dispone de ajuste dedicado para español de España y variante de portugués de Portugal. Medir GPU, latencia y calidad antes de integrarlo."
+      },
+      {
+        name: "MeloTTS",
+        repo: "myshell-ai/MeloTTS",
+        url: "https://github.com/myshell-ai/MeloTTS",
+        license: "MIT",
+        note: "TTS multilingüe con español y ejecución en tiempo real por CPU. Su último push principal es antiguo; usar como comparación ligera, no asumir mantenimiento activo."
+      },
+      {
         name: "Wan 2.2",
         repo: "Wan-Video/Wan2.2",
         url: "https://github.com/Wan-Video/Wan2.2",
