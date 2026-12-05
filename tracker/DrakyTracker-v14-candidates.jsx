@@ -321,6 +321,13 @@ const CANDIDATE_GROUPS = [
         url: "https://github.com/OpenHands/OpenHands",
         license: "MIT",
         note: "Agente especializado en desarrollo y tareas de programación. Complemento para el equipo de agentes, no reemplazo del asistente general Dracky."
+      },
+      {
+        name: "AppFlowy",
+        repo: "AppFlowy-IO/AppFlowy",
+        url: "https://github.com/AppFlowy-IO/AppFlowy",
+        license: "AGPL-3.0",
+        note: "Wiki visual y espacio de trabajo con IA local mediante Ollama. Solo compensa si necesitamos una interfaz visual adicional; no sustituiría la documentación canónica Markdown/Git."
       }
     ]
   },
@@ -425,6 +432,13 @@ const CANDIDATE_GROUPS = [
         url: "https://github.com/myshell-ai/MeloTTS",
         license: "MIT",
         note: "TTS multilingüe con español y ejecución en tiempo real por CPU. Su último push principal es antiguo; usar como comparación ligera, no asumir mantenimiento activo."
+      },
+      {
+        name: "OBS Studio",
+        repo: "obsproject/obs-studio",
+        url: "https://github.com/obsproject/obs-studio",
+        license: "GPL-2.0",
+        note: "Alternativa local y open source para grabar demostraciones y tutoriales de Dracky. No ofrece por sí mismo el flujo de enlace compartible de Cap."
       },
       {
         name: "Wan 2.2",
@@ -653,6 +667,7 @@ export default function DrakyTracker() {
         ))}
         <div style={{ fontSize: 11, color: "#9ca3af" }}>
           Revisión inicial: 5 de diciembre de 2026. Consultar la licencia, actividad, requisitos y costes actuales antes de instalar o integrar.
+          <div style={{ marginTop: 6 }}><a href="https://github.com/adrianodemoraissames882-del/ai-bridge/blob/main/tracker/CANDIDATES.md" target="_blank" rel="noreferrer" style={{ color: "#6d28d9", textDecoration: "none" }}>Abrir investigación ampliada y condiciones de cada proyecto ↗</a></div>
         </div>
       </div>
     </div>
