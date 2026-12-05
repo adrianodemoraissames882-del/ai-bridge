@@ -28,6 +28,7 @@ Continúa desde Pendiente en STATUS. No toques el repo dracky (Lovable).
 
 ## Tracker
 
+- [`tracker/index.html`](tracker/index.html) — aplicación interactiva para gestionar tareas y progreso local.
 - [`tracker/DrakyTracker-v14.jsx`](tracker/DrakyTracker-v14.jsx) — fuente original archivada.
 - [`tracker/DrakyTracker-v14-candidates.jsx`](tracker/DrakyTracker-v14-candidates.jsx) — copia separada con candidatos al final de la interfaz.
 - [`tracker/CANDIDATES.md`](tracker/CANDIDATES.md) — investigación detallada por fase, alternativas a las apps del vídeo, licencias y requisitos.
