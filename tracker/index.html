@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0a15">
+  <meta name="description" content="Tracker interactivo del proyecto Dracky — hoja de ruta v14.">
+  <title>Dracky · Tracker v14</title>
+  <style>
+    :root{
+      color-scheme:dark;
+      --bg:#090912;--panel:#121222;--panel-2:#19182d;--panel-3:#211e39;
+      --line:rgba(193,181,255,.14);--line-strong:rgba(193,181,255,.25);
+      --text:#f4f0ff;--muted:#a19bb9;--soft:#77718f;
+      --purple:#a78bfa;--purple-2:#7c3aed;--cyan:#67e8f9;--gold:#f2c879;
+      --green:#77e3b2;--red:#fb7185;
+      --radius:22px;--shadow:0 24px 80px rgba(0,0,0,.32);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:24px}
+    body{margin:0;min-height:100vh;background:
+      radial-gradient(ellipse at 12% 0%,rgba(124,58,237,.18),transparent 34rem),
+      radial-gradient(ellipse at 92% 18%,rgba(34,211,238,.09),transparent 32rem),
+      linear-gradient(180deg,#0b0a15 0%,#090912 100%);
+      color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    a{color:inherit}
+    .shell{width:min(1200px,calc(100% - 40px));margin:0 auto}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 0}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+    .brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+      background:linear-gradient(145deg,rgba(167,139,250,.28),rgba(103,232,249,.12));
+      border:1px solid rgba(167,139,250,.36);font-size:23px;box-shadow:0 0 28px rgba(124,58,237,.18)}
+    .brand-name{font-weight:750;letter-spacing:.13em;font-size:13px}
+    .brand-sub{font-size:11px;color:var(--muted);letter-spacing:.08em}
+    .topnav{display:flex;align-items:center;gap:20px}
+    .topnav a{font-size:12px;color:var(--muted);text-decoration:none}
+    .topnav a:hover{color:var(--text)}
+    .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .btn{border:1px solid var(--line-strong);background:rgba(255,255,255,.035);color:var(--text);
+      padding:9px 13px;border-radius:12px;font-size:12px;font-weight:650;transition:.18s ease}
+    .btn:hover{border-color:rgba(167,139,250,.6);background:rgba(167,139,250,.10);transform:translateY(-1px)}
+    .btn.primary{border-color:transparent;background:linear-gradient(120deg,#7c3aed,#8b5cf6);box-shadow:0 7px 22px rgba(124,58,237,.25)}
+    .btn.primary:hover{background:linear-gradient(120deg,#8b5cf6,#a78bfa)}
+    .btn.gold{background:rgba(242,200,121,.10);border-color:rgba(242,200,121,.28);color:#f7d99d}
+    .hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:30px;padding:34px;
+      background:linear-gradient(115deg,rgba(27,22,50,.96),rgba(18,23,42,.92));
+      box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 240px;gap:30px;align-items:center}
+    .hero:before{content:"";position:absolute;width:420px;height:420px;right:80px;top:-320px;border-radius:50%;
+      border:1px solid rgba(167,139,250,.22);box-shadow:0 0 0 34px rgba(167,139,250,.025),0 0 0 72px rgba(103,232,249,.025)}
+    .eyebrow{display:flex;align-items:center;gap:9px;color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+    .eyebrow:before{content:"";width:22px;height:1px;background:var(--cyan)}
+    h1{font-size:clamp(34px,5vw,55px);line-height:1.04;letter-spacing:-.045em;margin:15px 0 12px}
+    h1 span{background:linear-gradient(95deg,#c4b5fd 0%,#f2c879 55%,#67e8f9 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero-copy{max-width:680px;color:#b9b3ce;font-size:14px;line-height:1.7;margin:0}
+    .hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+    .pill{border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.035);padding:6px 10px;font-size:10px;color:#d4cee5}
+    .pill strong{color:var(--gold);font-weight:750}
+    .ring-wrap{position:relative;display:grid;place-items:center;z-index:1}
+    .ring{--progress:0deg;width:184px;height:184px;border-radius:50%;display:grid;place-items:center;
+      background:conic-gradient(from -90deg,var(--purple) 0deg,var(--cyan) var(--progress),rgba(255,255,255,.09) var(--progress) 360deg);
+      box-shadow:0 0 50px rgba(124,58,237,.18);position:relative}
+    .ring:before{content:"";position:absolute;inset:10px;border-radius:50%;background:#15142a;border:1px solid rgba(255,255,255,.08)}
+    .ring-inner{position:relative;text-align:center}
+    .ring-number{font-size:37px;line-height:1;font-weight:800;letter-spacing:-.06em}
+    .ring-label{font-size:10px;color:var(--muted);margin-top:7px;letter-spacing:.08em;text-transform:uppercase}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 24px}
+    .stat{padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(18,18,34,.78)}
+    .stat-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .stat-label{font-size:11px;color:var(--muted)}
+    .stat-icon{width:29px;height:29px;border-radius:10px;display:grid;place-items:center;background:rgba(167,139,250,.12);color:var(--purple)}
+    .stat-value{font-size:26px;font-weight:800;letter-spacing:-.04em;margin-top:5px}
+    .stat-caption{font-size:10px;color:var(--soft);margin-top:1px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:32px 0 14px}
+    .section-kicker{font-size:10px;color:var(--cyan);font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+    h2{font-size:24px;letter-spacing:-.035em;margin:4px 0 0}
+    .section-desc{font-size:12px;color:var(--muted);margin:5px 0 0}
+    .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:17px;background:rgba(18,18,34,.76);margin:16px 0}
+    .search-wrap{position:relative;flex:1;min-width:220px}
+    .search-wrap:before{content:"⌕";position:absolute;left:13px;top:7px;color:var(--soft);font-size:22px}
+    .search{width:100%;border:1px solid var(--line);border-radius:11px;background:#0d0c19;color:var(--text);padding:10px 12px 10px 38px;outline:none;font-size:12px}
+    .search:focus,select:focus,textarea:focus{border-color:rgba(167,139,250,.7);box-shadow:0 0 0 3px rgba(167,139,250,.1);outline:none}
+    select{border:1px solid var(--line);border-radius:11px;background:#0d0c19;color:var(--text);padding:10px 12px;font-size:12px}
+    .filter-note{font-size:10px;color:var(--soft);margin-left:auto}
+    .phase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .phase-card{border:1px solid var(--line);background:linear-gradient(155deg,rgba(25,24,45,.96),rgba(15,15,28,.98));
+      border-radius:18px;overflow:hidden;transition:border-color .2s,transform .2s}
+    .phase-card:hover{border-color:rgba(167,139,250,.34)}
+    .phase-card[open]{border-color:rgba(167,139,250,.35);box-shadow:0 12px 34px rgba(0,0,0,.13)}
+    .phase-card summary{list-style:none;padding:17px;cursor:pointer;display:grid;grid-template-columns:34px 1fr auto;gap:11px;align-items:center}
+    .phase-card summary::-webkit-details-marker{display:none}
+    .phase-num{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(167,139,250,.13);color:#c4b5fd;font-size:11px;font-weight:800}
+    .phase-title{font-size:12px;font-weight:750;line-height:1.35}
+    .phase-meta{font-size:10px;color:var(--muted);margin-top:3px}
+    .phase-right{display:flex;align-items:center;gap:9px}
+    .phase-count{font-size:10px;color:#d7d0e8;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .phase-arrow{color:var(--soft);font-size:15px;transition:transform .18s}
+    details[open] .phase-arrow{transform:rotate(180deg)}
+    .mini-track{height:4px;background:rgba(255,255,255,.07);margin:0 17px 14px;border-radius:10px;overflow:hidden}
+    .mini-track span{height:100%;display:block;background:linear-gradient(90deg,var(--purple),var(--cyan));border-radius:10px;transition:width .25s}
+    .task-list{padding:0 17px 13px}
+    .task-row{display:flex;align-items:flex-start;gap:11px;padding:10px 8px;border-top:1px solid rgba(255,255,255,.045);border-radius:8px;cursor:pointer;transition:background .15s}
+    .task-row:hover{background:rgba(167,139,250,.055)}
+    .task-row input{position:absolute;opacity:0;width:1px;height:1px}
+    .check-ui{flex:0 0 19px;height:19px;border:1px solid rgba(191,181,220,.38);border-radius:6px;display:grid;place-items:center;margin-top:1px;color:transparent;transition:.16s}
+    .check-ui svg{width:12px;height:12px}
+    .task-row input:checked + .check-ui{background:linear-gradient(145deg,#8b5cf6,#5eead4);border-color:transparent;color:#101020}
+    .task-row input:focus-visible + .check-ui{outline:2px solid var(--gold);outline-offset:3px}
+    .task-text{font-size:12px;color:#d6d1e4;line-height:1.5;transition:color .15s}
+    .task-row.is-done .task-text{color:#77758d;text-decoration:line-through;text-decoration-color:rgba(119,227,178,.65)}
+    .task-row.is-done .check-ui{box-shadow:0 0 16px rgba(103,232,249,.13)}
+    .empty-state{grid-column:1/-1;padding:34px;text-align:center;border:1px dashed var(--line-strong);border-radius:18px;color:var(--muted);font-size:13px}
+    .notice{border:1px solid rgba(242,200,121,.22);background:rgba(242,200,121,.055);padding:12px 14px;border-radius:13px;color:#d8c49c;font-size:11px;line-height:1.55;margin:14px 0}
+    .save-status{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted)}
+    .save-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(119,227,178,.5)}
+    .notes-panel{border:1px solid var(--line);border-radius:19px;background:rgba(18,18,34,.78);padding:18px;margin-top:28px}
+    .notes-panel h3{margin:0 0 6px;font-size:14px}
+    .notes-panel p{margin:0 0 12px;font-size:11px;color:var(--muted)}
+    textarea{width:100%;min-height:106px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#0d0c19;color:var(--text);padding:12px;font-size:12px;line-height:1.6}
+    .notes-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+    .candidate-section{margin:44px 0 35px;padding-top:29px;border-top:1px solid var(--line)}
+    .candidate-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px;border:1px solid rgba(242,200,121,.2);border-radius:22px;
+      background:linear-gradient(115deg,rgba(48,35,57,.48),rgba(17,29,43,.62));margin:15px 0}
+    .candidate-banner h3{margin:0;font-size:20px;letter-spacing:-.03em}
+    .candidate-banner p{margin:5px 0 0;color:var(--muted);font-size:11px;max-width:640px}
+    .candidate-number{font-size:30px;font-weight:850;color:var(--gold);white-space:nowrap}
+    .candidate-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+    .candidate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .candidate-group{border:1px solid var(--line);border-radius:18px;background:rgba(18,18,34,.75);padding:15px}
+    .candidate-group h4{font-size:12px;margin:0 0 9px;color:#d7cdf8}
+    .candidate-card{border-top:1px solid rgba(255,255,255,.055);padding:11px 0}
+    .candidate-card:first-of-type{border-top:0}
+    .candidate-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .candidate-name{font-size:12px;font-weight:750}
+    .license{font-size:9px;border:1px solid var(--line);border-radius:99px;padding:3px 7px;color:#c6bddc}
+    .candidate-link{font-size:10px;color:var(--cyan);text-decoration:none;margin-left:auto}
+    .candidate-link:hover{text-decoration:underline}
+    .candidate-card p{font-size:11px;color:var(--muted);line-height:1.6;margin:7px 0 0}
+    .candidate-disclaimer{margin-top:13px;padding:12px;border-radius:12px;background:rgba(242,200,121,.05);border:1px solid rgba(242,200,121,.15);color:#c7b995;font-size:10px;line-height:1.6}
+    .report-link{display:inline-flex;align-items:center;gap:7px;color:var(--gold);text-decoration:none;font-size:11px;font-weight:700;margin-top:12px}
+    .report-link:hover{text-decoration:underline}
+    .footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--soft);font-size:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .toast{position:fixed;right:22px;bottom:22px;z-index:20;padding:12px 16px;border:1px solid rgba(119,227,178,.24);border-radius:13px;background:#171d29;color:#d9ffef;font-size:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(12px);pointer-events:none;transition:.22s}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .hidden{display:none!important}
+    @media(max-width:850px){.hero{grid-template-columns:1fr 170px;padding:26px}.ring{width:145px;height:145px}.ring-number{font-size:31px}}
+    @media(max-width:700px){.shell{width:min(100% - 24px,600px)}.topbar{align-items:flex-start}.topnav{display:none}.hero{grid-template-columns:1fr;padding:23px}.ring-wrap{display:none}.stats{grid-template-columns:repeat(2,1fr)}.phase-grid,.candidate-grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.filter-note{width:100%;margin-left:0}.candidate-banner{align-items:flex-start}.top-actions .btn{padding:8px 10px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="Dracky Tracker, inicio">
+        <span class="brand-mark">🐉</span>
+        <span><span class="brand-name">DRAKY</span><br><span class="brand-sub">PROJECT CONTROL · V14</span></span>
+      </a>
+      <nav class="topnav" aria-label="Navegación principal">
+        <a href="#roadmap">Hoja de ruta</a>
+        <a href="#notas">Notas</a>
+        <a href="#candidatos">Candidatos</a>
+      </nav>
+      <div class="top-actions">
+        <button class="btn" id="exportBtn" type="button">↓ Exportar</button>
+        <button class="btn" id="importBtn" type="button">↑ Importar</button>
+        <input id="importFile" type="file" accept="application/json,.json" class="hidden">
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="inicio">
+        <div>
+          <div class="eyebrow">Hoja de ruta · Septiembre 2026</div>
+          <h1>Construyendo a <span>Dracky</span></h1>
+          <p class="hero-copy">El centro de control de tu proyecto. Cada tarea que marques queda registrada automáticamente, cada fase muestra su propio avance y las ideas futuras permanecen separadas del progreso real.</p>
+          <div class="hero-meta">
+            <span class="pill"><strong>12</strong> fases numeradas</span>
+            <span class="pill"><strong>16</strong> bloques</span>
+            <span class="pill"><strong>183</strong> tareas</span>
+            <span class="pill">Guardado local automático</span>
+          </div>
+        </div>
+        <div class="ring-wrap">
+          <div class="ring" id="progressRing" role="img" aria-label="Progreso general: 0 por ciento">
+            <div class="ring-inner"><div class="ring-number" id="ringPct">0%</div><div class="ring-label">Progreso total</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Resumen del proyecto">
+        <article class="stat"><div class="stat-top"><span class="stat-label">Completadas</span><span class="stat-icon">✓</span></div><div class="stat-value" id="doneValue">0</div><div class="stat-caption">Tareas marcadas como hechas</div></article>
+        <article class="stat"><div class="stat-top"><span class="stat-label">Pendientes</span><span class="stat-icon">◷</span></div><div class="stat-value" id="pendingValue">183</div><div class="stat-caption">Por completar</div></article>
+        <article class="stat"><div class="stat-top"><span class="stat-label">En progreso</span><span class="stat-icon">↗</span></div><div class="stat-value" id="activeValue">0</div><div class="stat-caption">Fases con tareas comenzadas</div></article>
+        <article class="stat"><div class="stat-top"><span class="stat-label">Último guardado</span><span class="stat-icon">⟳</span></div><div class="stat-value" id="savedValue" style="font-size:15px;margin-top:12px">Inicial</div><div class="stat-caption" id="savedCaption">En este navegador</div></article>
+      </section>
+
+      <div class="notice" id="initialNotice">Primera apertura: se han cargado los 16 checks de inicio definidos en el código original. Esto no es una sincronización con el estado real que pudiera existir en la antigua aplicación de Lovable.</div>
+
+      <section id="roadmap">
+        <div class="section-head">
+          <div><div class="section-kicker">01 / Desarrollo</div><h2>Hoja de ruta</h2><p class="section-desc">Abre una fase y marca cada tarea al completarla. El progreso se actualiza al instante.</p></div>
+          <div class="save-status"><span class="save-dot" id="saveDot"></span><span id="saveStatus">Listo para guardar en este navegador</span></div>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap"><input class="search" id="taskSearch" type="search" placeholder="Buscar una tarea, fase o tecnología…" aria-label="Buscar tareas"></div>
+          <select id="taskFilter" aria-label="Filtrar tareas"><option value="all">Todas las tareas</option><option value="pending">Pendientes</option><option value="done">Completadas</option></select>
+          <button class="btn" id="expandBtn" type="button">Expandir fases</button>
+          <button class="btn" id="collapseBtn" type="button">Contraer fases</button>
+          <span class="filter-note" id="filterCount">Mostrando 183 tareas</span>
+        </div>
+        <div class="phase-grid" id="phaseGrid"></div>
+      </section>
+
+      <section class="notes-panel" id="notas">
+        <h3>Notas del proyecto</h3>
+        <p>Apunta dónde te quedaste, decisiones, problemas o próximos pasos. Se guardan automáticamente junto con tu progreso.</p>
+        <textarea id="projectNotes" placeholder="Escribe aquí tus notas de Dracky…"></textarea>
+        <div class="notes-foot"><span class="save-status"><span class="save-dot"></span><span id="notesStatus">Se guardan automáticamente</span></span><button class="btn gold" id="clearNotesBtn" type="button">Vaciar notas</button></div>
+      </section>
+
+      <section class="candidate-section" id="candidatos">
+        <div class="section-kicker">02 / Laboratorio de ideas</div>
+        <h2>Candidatos para investigar</h2>
+        <p class="section-desc">Proyectos encontrados para complementar o sustituir herramientas de las fases. No cuentan como tareas completadas ni como progreso del proyecto.</p>
+        <div class="candidate-banner">
+          <div><h3>Ideas antes de integrarlas</h3><p>Compara funciones, licencias, requisitos y costes indirectos antes de instalar. Mantén las herramientas actuales hasta que una alternativa supere una prueba concreta.</p></div>
+          <div class="candidate-number" id="candidateCount">26</div>
+        </div>
+        <div class="candidate-tools">
+          <div class="search-wrap"><input class="search" id="candidateSearch" type="search" placeholder="Buscar candidatos o tecnología…" aria-label="Buscar candidatos"></div>
+          <span class="filter-note">Candidatos independientes de las 183 tareas</span>
+        </div>
+        <div class="candidate-grid" id="candidateGrid"></div>
+        <div class="candidate-disclaimer">Un proyecto puede ser gratuito y aun así requerir VPS, GPU, almacenamiento, APIs o cuentas externas. Revisa por separado la licencia del código y la de cada modelo, peso, dataset o voz. Ningún candidato se considera instalado o aprobado.</div>
+        <a class="report-link" href="CANDIDATES.md" target="_blank" rel="noreferrer">Abrir el informe ampliado de investigación ↗</a>
+      </section>
+    </main>
+
+    <footer class="footer"><span>🐉 Dracky · Tracker v14 · Fuente de planificación preservada</span><span>Progreso guardado en este navegador · Exporta una copia para conservarlo</span></footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const PHASES = [{"id":"fase1","title":"Fase 1 — Base VM","cost":"Gratis","tasks":[{"id":"t1","label":"VM Ubuntu 26.04 creada en VirtualBox"},{"id":"t2","label":"Sistema actualizado (apt update && upgrade)"},{"id":"t3","label":"Docker + Docker Compose instalados"},{"id":"t4","label":"Tailscale instalado y conectado"},{"id":"t5","label":"Ollama instalado y configurado en 0.0.0.0:11434"},{"id":"t6","label":"Modelo llama3.2:3B importado desde HuggingFace"},{"id":"t7","label":"Open WebUI instalado y conectado a Ollama"},{"id":"t8","label":"Personalidad Draky configurada en Open WebUI"},{"id":"t9","label":"SSH desde Termux funcionando"},{"id":"t10","label":"API DeepSeek V4 Flash conectada (principal)"},{"id":"t11","label":"API Groq conectada (respaldo gratuito)"},{"id":"t12","label":"5 modos creados en Open WebUI (RÚNICO/FULMÍNEO/ÍGNEO/ARCANO/ETÉREO)"},{"id":"t13","label":"Prompts corregidos — Draky se dirige al usuario por su nombre"},{"id":"t14","label":"API Keys en variables de entorno (.env seguro)"},{"id":"t15","label":"Tailscale Funnel configurado (acceso público sin abrir puertos)"},{"id":"t15b","label":"Regla de personalidad: no validar por defecto — decir errores y proponer camino simple"}]},{"id":"fase1b","title":"Fase 1B — Hermes Agent + Personalidad","cost":"Gratis","tasks":[{"id":"t16","label":"Hermes Agent instalado con Docker (tras SSD 2TB)"},{"id":"t17","label":"Hermes configurado con DeepSeek API"},{"id":"t18","label":"SOUL.md de Draky creado en GitHub (personalidad persistente)"},{"id":"t19","label":"MEMORY.md creado (memoria largo plazo curada)"},{"id":"t20","label":"Archivos memory/YYYY-MM-DD.md (memoria corto plazo diaria)"},{"id":"t21","label":"WhatsApp conectado via Hermes Agent (uso personal)"},{"id":"t22","label":"Telegram bot configurado (uso público y notificaciones)"},{"id":"t23","label":"Skills de Hermes activos: web-search, tailscale, github, smart-home"},{"id":"t24","label":"Comando /titanicwing implementado (modo IA estándar neutro)"},{"id":"t25","label":"Comando /draky para volver al modo dragón"},{"id":"t26","label":"Recuperación ante desastres: clonar repo restaura Draky completo"}]},{"id":"fase2","title":"Fase 2 — Lovable Frontend + SEO","cost":"Gratis","tasks":[{"id":"t27","label":"Bug dropdown /chat arreglado (z-index:9999 portal)"},{"id":"t28","label":"Bug sidebar arreglado (chat no se superpone al panel lateral)"},{"id":"t29","label":"Chat rediseñado estilo IA profesional (sin dragón, fondo estacional)"},{"id":"t30","label":"Selector de 5 modos RÚNICO/FULMÍNEO/ÍGNEO/ARCANO/ETÉREO en /chat"},{"id":"t31","label":"Draky usa nombre del usuario autenticado via Supabase"},{"id":"t32","label":"Botón configuración ⚙️ para conectar Open WebUI backend"},{"id":"t33","label":"Historial de conversaciones persistente (todos los planes)"},{"id":"t34","label":"Login funcional con Supabase Auth"},{"id":"t35","label":"Pricing actualizado (Free/Personal/Gamer/Pro/Business)"},{"id":"t36","label":"Lovable conectado a Open WebUI backend real"},{"id":"t36f","label":"Eliminar métricas falsas (40+ países, 12k conversaciones/día)"},{"id":"t36g","label":"Eliminar empresas inventadas de 'Confían en Draky'"},{"id":"t36h","label":"Arreglar link API del navbar (apunta a github.com genérico)"},{"id":"t36i","label":"Eliminar link /blog que da 404"},{"id":"t36j","label":"Ocultar badge 'Edit with Lovable' en producción"},{"id":"t36k","label":"Crear páginas /privacidad y /terminos (GDPR España)"},{"id":"t36n","label":"Sección beta honesta reemplazando mapa/estadísticas falsas"},{"id":"t36p","label":"Página 404 personalizada con Draky confundido y botón volver"},{"id":"t36q","label":"Imagen OG 1200x630 para redes sociales añadida al head"},{"id":"t36r","label":"Canonical tags en todas las páginas"},{"id":"t36s","label":"Atributo lang='es' en tag HTML"},{"id":"t36t","label":"Alt descriptivo en todas las imágenes de la web"},{"id":"t36u","label":"Schema.org JSON-LD de SoftwareApplication en el head"},{"id":"t36v","label":"Archivo /robots.txt permitiendo GPTBot y ClaudeBot"},{"id":"t36w","label":"Archivo /llms.txt con descripción de Draky para IAs"},{"id":"t36x","label":"Sitemap XML generado y enviado a Google Search Console"},{"id":"t36y","label":"H1 único por página — revisar jerarquía de encabezados"},{"id":"t36z","label":"Desactivar sourcemaps en producción"},{"id":"t36aa","label":"Depurar errores de consola"},{"id":"t36ab","label":"Optimizar bundle JS (code splitting, lazy loading)"}]},{"id":"fase2b","title":"Fase 2B — Diseño Premium y UX","cost":"Gratis","tasks":[{"id":"t37","label":"Preloader animado ('Draky...' en negro → transición a web)"},{"id":"t38","label":"Título DRAKY con CSS image text effect (llamas/escamas en letras)"},{"id":"t39","label":"Navbar con vídeo de fondo en loop (partículas dracónicas)"},{"id":"t40","label":"Card border animation en los 5 modos (conic-gradient giratorio)"},{"id":"t41","label":"Smooth scroll en toda la web"},{"id":"t42","label":"Floating label animation en formularios login/registro"},{"id":"t43","label":"Password strength indicator en registro"},{"id":"t44","label":"Animated social cards en footer (Discord, Twitter, GitHub)"},{"id":"t45","label":"Landing page mejorada (FAQ, cómo funciona, animaciones entrada)"},{"id":"t46","label":"Emil Kowalski animations (microanimaciones y transiciones botones)"},{"id":"t47","label":"Impeccable Design + Taste Skill aplicados"}]},{"id":"fase2c","title":"Fase 2C — Diseño 3D + Logo","cost":"Gratis","tasks":[{"id":"t48","label":"Dragón Draky modelado en 3D con Spline (reemplaza PNGs)"},{"id":"t49","label":"4 outfits estacionales del dragón en Spline"},{"id":"t50","label":"Theatre.js para animaciones cinematográficas"},{"id":"t51","label":"Visor Three.js en Lovable para mostrar modelos 3D interactivos"},{"id":"t52","label":"Logo oficial de Draky definido (escudo + dragón geométrico + núcleo cian)"},{"id":"t53","label":"Favicon, logo app y logo web unificados con el diseño oficial"},{"id":"t54","label":"Avatar/personaje Draky oficial aplicado en toda la web"}]},{"id":"fase2d","title":"Fase 2D — Seguridad Web","cost":"Gratis","tasks":[{"id":"t55","label":"CORS configurado (solo dominios autorizados)"},{"id":"t56","label":"Helmet instalado (cabeceras HTTP seguras)"},{"id":"t57","label":"Zod configurado para validación de datos"},{"id":"t58","label":"CSRF Protection activada"},{"id":"t59","label":"Sanitización de inputs (anti SQL injection y prompt injection)"},{"id":"t60","label":"Rate limiting Lovable (20 mensajes/minuto por usuario)"},{"id":"t61","label":"Cloudflare Turnstile CAPTCHA para tráfico sospechoso"},{"id":"t62","label":"API Keys nunca expuestas en frontend (siempre via backend)"},{"id":"t63","label":"Infisical o Doppler para gestión segura de secretos en VPS"}]},{"id":"fase3","title":"Fase 3 — Memoria Persistente","cost":"Gratis","tasks":[{"id":"t64","label":"Honcho instalado (PostgreSQL + pgvector + Redis)"},{"id":"t65","label":"Honcho UI instalado para gestión visual de memoria"},{"id":"t66","label":"Gemini API configurada para Honcho"},{"id":"t67","label":"Gemini API gratuita configurada (análisis de vídeo)"},{"id":"t68","label":"Workspaces Honcho creados (draky, adri, test)"},{"id":"t69","label":"RAG con ChromaDB configurado"},{"id":"t70","label":"Backup automático GitHub draky-backup (cron horas muertas)"},{"id":"t71","label":"Script recuperación ante desastres desde GitHub"},{"id":"t72","label":"Script auto-actualización activo"},{"id":"t73","label":"Qwen2.5:14b descargado (tras SSD 2TB)"}]},{"id":"fase4","title":"Fase 4 — Infraestructura y Monitorización","cost":"Gratis","tasks":[{"id":"t74","label":"Nginx configurado como proxy inverso"},{"id":"t75","label":"Hub Dashboard creado (panel estado de todos los servicios)"},{"id":"t76","label":"Prometheus + Grafana instalados"},{"id":"t77","label":"cAdvisor + Node Exporter instalados"},{"id":"t78","label":"Informe diario de salud del sistema por Telegram/WhatsApp"},{"id":"t79","label":"Heartbeat cada 6 horas (Draky confirma que sigue vivo)"},{"id":"t80","label":"SearXNG instalado (buscador privado propio)"},{"id":"t81","label":"n8n instalado para automatizaciones"}]},{"id":"fase5","title":"Fase 5 — Agente e Investigación","cost":"Gratis","tasks":[{"id":"t82","label":"Open WebUI Tools activado (agente tipo Claude Code)"},{"id":"t83","label":"Investigador autónomo configurado"},{"id":"t84","label":"Control básico del PC habilitado"},{"id":"t85","label":"MCP servers conectados a Hermes"},{"id":"t86","label":"Subagentes: hasta 3 simultáneos para trabajo paralelo"}]},{"id":"fase6","title":"Fase 6 — Voz, Visión, Imágenes y Antivirus","cost":"Gratis","tasks":[{"id":"t87","label":"Kokoro TTS instalado (voz personalizada de dragón)"},{"id":"t88","label":"Whisper large-v3 instalado (reconocimiento de voz)"},{"id":"t89","label":"Modo voz adaptado de FathMakes Mark-XXXX con Gemini API"},{"id":"t90","label":"LLaVA 1.6 instalado (modo ETÉREO — visión)"},{"id":"t91","label":"ComfyUI + SDXL instalado (generación de imágenes)"},{"id":"t92","label":"CogVideoX instalado (generación de vídeo)"},{"id":"t93","label":"TripoSR instalado (generación de modelos 3D desde texto)"},{"id":"t94","label":"VirusTotal API integrada"},{"id":"t95","label":"HaveIBeenPwned API (monitor filtraciones)"},{"id":"t96","label":"URLScan.io + AbuseIPDB APIs integradas"},{"id":"t97","label":"Alertas antivirus por WhatsApp/Telegram activas"},{"id":"t98","label":"Monitor antivirus en tiempo real con Hermes Agent"},{"id":"t99","label":"Interfaz HUD tipo JARVIS al estilo dracónico (runas, partículas, radar)"},{"id":"t100","label":"HUD activado automáticamente al usar modo voz"}]},{"id":"fase7","title":"Fase 7 — Integraciones personales y Gaming","cost":"Gratis","tasks":[{"id":"t101","label":"Dashboard diario inteligente en Lovable"},{"id":"t102","label":"Stats de juegos en tiempo real (Fortnite, Marvel Rivals)"},{"id":"t103","label":"Widget móvil Android via Tailscale"},{"id":"t104","label":"Cron jobs: resumen diario, heartbeat, alertas"},{"id":"t105","label":"Home Assistant integrado (domótica)"}]},{"id":"fase8","title":"Fase 8 — Servidores Minecraft + Crossplay","cost":"Gratis","tasks":[{"id":"t106","label":"Gestión de servidores Minecraft por WhatsApp/Telegram/chat"},{"id":"t107","label":"Instalación automática de plugins/mods (Paper, Spigot, Forge, Fabric)"},{"id":"t108","label":"GeyserMC instalado automáticamente (puente Java↔Bedrock)"},{"id":"t109","label":"Floodgate instalado (cuentas Bedrock sin cuenta Java)"},{"id":"t110","label":"Crossplay activo: PC + móvil + consola"},{"id":"t111","label":"Backups automáticos de servidores Minecraft"},{"id":"t112","label":"Panel de gestión de servidores en Lovable"},{"id":"t113","label":"Monitor de estado y consola integrada en la web"}]},{"id":"fase9","title":"Fase 9 — VPS 24/7 + Dokploy + Anti-DDoS","cost":"~9-10€/mes","tasks":[{"id":"t114","label":"SSD 2TB comprado e instalado"},{"id":"t115","label":"Dual boot: Windows 11 + CachyOS KDE Plasma en SSD 2TB"},{"id":"t116","label":"VM Draky migrada a partición CachyOS del SSD 2TB"},{"id":"t117","label":"VPS Hetzner CX32 contratado (~7.69€/mes)"},{"id":"t118","label":"Dokploy instalado en VPS"},{"id":"t119","label":"Open WebUI desplegado via Dokploy"},{"id":"t120","label":"Hermes Agent desplegado via Dokploy"},{"id":"t121","label":"Honcho desplegado via Dokploy"},{"id":"t122","label":"n8n desplegado via Dokploy"},{"id":"t123","label":"SSL automático para draky.app via Dokploy"},{"id":"t124","label":"Proxy inverso automático via Dokploy"},{"id":"t125","label":"Rate limiting Nginx (100 peticiones/minuto por IP)"},{"id":"t126","label":"Fail2ban instalado"},{"id":"t127","label":"API Gateway configurado"},{"id":"t128","label":"Circuit Breaker implementado"},{"id":"t129","label":"Draky activo 24/7 — backups en horas muertas sin PC encendido"},{"id":"t130","label":"Lovable conectado al VPS permanentemente"}]},{"id":"fase10","title":"Fase 10 — Preparación para el mercado","cost":"Variable","tasks":[{"id":"t131","label":"GitGuardian: escaneo de API keys expuestas"},{"id":"t132","label":"Checkvibe: verificar endpoints sin autenticación"},{"id":"t133","label":"SQLmap: pruebas de inyección SQL"},{"id":"t134","label":"Política de privacidad GDPR redactada"},{"id":"t135","label":"Términos de uso redactados"},{"id":"t136","label":"Telegram reemplaza WhatsApp en el producto público"},{"id":"t137","label":"Planes Free/Gamer/Pro/Business implementados en Lovable"},{"id":"t138","label":"Sistema de pagos integrado (Stripe)"},{"id":"t139","label":"Dominio propio configurado (draky.app)"},{"id":"t140","label":"Autenticación centralizada (Authelia o Authentik)"},{"id":"t141","label":"Beta cerrada de 1 año con invitaciones manuales (Supabase Auth)"},{"id":"t142","label":"Estrategia de lanzamiento: TikTok, Instagram, Product Hunt"},{"id":"t143","label":"Programa de referidos implementado"},{"id":"t144","label":"No usar AdSense (monetización solo por planes de pago)"}]},{"id":"fase11","title":"Fase 11 — Independización del stack","cost":"Gratis","tasks":[{"id":"t145","label":"Draky reemplaza n8n con scripts Python propios"},{"id":"t146","label":"Draky reemplaza rate limiting con middleware FastAPI propio"},{"id":"t147","label":"Draky reemplaza SearXNG con scraper Python propio"},{"id":"t148","label":"Draky construye su propio backend FastAPI"},{"id":"t149","label":"Draky construye su propio sistema auth JWT"},{"id":"t150","label":"Arquitectura DDD modular"},{"id":"t151","label":"APIs de seguridad reemplazadas con código propio (YARA + pefile)"},{"id":"t152","label":"Producto listo para mercado con stack 95% independiente"}]},{"id":"fase12","title":"Fase 12 — Personalización del sistema (proyectos aparte)","cost":"Gratis","tasks":[{"id":"t153","label":"GRUB personalizado — tema dragón (morado + dorado)"},{"id":"t154","label":"Iconos GRUB: dragón para CachyOS, logo Windows para Windows 11"},{"id":"t155","label":"Spicetify instalado"},{"id":"t156","label":"Tema Spotify personalizado con colores de Draky"},{"id":"t157","label":"CSS propio para Spotify (barra, portadas, menús)"},{"id":"t158","label":"Terminal personalizada con tema Draky (colores morado/dorado)"},{"id":"t159","label":"Prompt personalizado 'DRAKY >' en terminal"},{"id":"t160","label":"ASCII art de Draky al abrir la terminal (neofetch)"},{"id":"t161","label":"KDE tema Catppuccin Mocha aplicado"},{"id":"t162","label":"Latte Dock + Kvantum + efectos KWin activados"}]}];
+    const CANDIDATE_GROUPS = [{"title":"Fases 1 y 5 — Interfaz y agentes","items":[{"name":"LibreChat","repo":"LibreChat-AI/LibreChat","url":"https://github.com/LibreChat-AI/LibreChat","license":"MIT","note":"Posible alternativa de interfaz a Open WebUI: admite Ollama, MCP, agentes y subagentes. No sustituye automáticamente a Hermes."},{"name":"OpenHands","repo":"OpenHands/OpenHands","url":"https://github.com/OpenHands/OpenHands","license":"MIT","note":"Agente especializado en desarrollo y tareas de programación. Complemento para el equipo de agentes, no reemplazo del asistente general Dracky."},{"name":"AppFlowy","repo":"AppFlowy-IO/AppFlowy","url":"https://github.com/AppFlowy-IO/AppFlowy","license":"AGPL-3.0","note":"Wiki visual y espacio de trabajo con IA local mediante Ollama. Solo compensa si necesitamos una interfaz visual adicional; no sustituiría la documentación canónica Markdown/Git."}]},{"title":"Fase 3 — Memoria persistente y RAG","items":[{"name":"Mem0","repo":"mem0ai/mem0","url":"https://github.com/mem0ai/mem0","license":"Apache-2.0","note":"Candidato importante: tiene integración documentada con Hermes y puede usar Ollama + Qdrant locales. Comparar con Honcho antes de migrar."},{"name":"Cognee","repo":"topoteretes/cognee","url":"https://github.com/topoteretes/cognee","license":"Apache-2.0","note":"Memoria basada en grafos y conocimiento; ofrece un flujo local básico sin API key. Evaluar coste de recursos y madurez antes de producción."},{"name":"Qdrant","repo":"qdrant/qdrant","url":"https://github.com/qdrant/qdrant","license":"Apache-2.0","note":"Alternativa a ChromaDB como base vectorial. Puede combinarse con Mem0; no migrar sin medir recuperación y consumo."}]},{"title":"Fase 2 — SEO y auditoría web","items":[{"name":"SiteOne Crawler","repo":"janreges/siteone-crawler","url":"https://github.com/janreges/siteone-crawler","license":"MIT","note":"Auditoría SEO, seguridad, accesibilidad y rendimiento mediante binario local. No requiere API para el rastreo básico."},{"name":"SerpBear","repo":"towfiqi/serpbear","url":"https://github.com/towfiqi/serpbear","license":"MIT","note":"Seguimiento de posiciones de palabras clave. El proveedor de resultados SERP, proxy o scraping puede tener límites o coste aparte."}]},{"title":"Fase 4 — Monitorización y automatización","items":[{"name":"Beszel","repo":"henrygd/beszel","url":"https://github.com/henrygd/beszel","license":"MIT","note":"Monitorización ligera de CPU, RAM, discos, Docker/Podman, GPU y alertas. Puede complementar o cubrir el panel básico de Prometheus/Grafana."},{"name":"Activepieces","repo":"activepieces/activepieces","url":"https://github.com/activepieces/activepieces","license":"MIT (core)","note":"Alternativa a n8n para automatizaciones. Las funciones Enterprise/Cloud requieren licencia comercial; revisar conectores concretos."}]},{"title":"Fase 6 — Voz, visión y generación","items":[{"name":"Handy","repo":"cjpais/Handy","url":"https://github.com/cjpais/Handy","license":"MIT","note":"Dictado local sin nube para escribir en cualquier aplicación. Linux funciona, pero hay incidencias conocidas con ciertas sesiones Wayland/KDE."},{"name":"faster-whisper","repo":"SYSTRAN/faster-whisper","url":"https://github.com/SYSTRAN/faster-whisper","license":"MIT","note":"Motor de inferencia más eficiente para Whisper; opción para comparar con la instalación prevista en t88. El modelo y la VRAM siguen importando."},{"name":"VoiceStudio","repo":"debpalash/VoiceStudio","url":"https://github.com/debpalash/VoiceStudio","license":"AGPL-3.0 (app)","note":"Suite local de voz, dictado, transcripción y doblaje. Revisar cada licencia de modelo: el modelo predeterminado OmniVoice es no comercial."},{"name":"Chatterbox Multilingual","repo":"resemble-ai/chatterbox","url":"https://github.com/resemble-ai/chatterbox","license":"MIT (código y modelo es-ES)","note":"Candidato TTS especialmente interesante: dispone de ajuste dedicado para español de España y variante de portugués de Portugal. Medir GPU, latencia y calidad antes de integrarlo."},{"name":"MeloTTS","repo":"myshell-ai/MeloTTS","url":"https://github.com/myshell-ai/MeloTTS","license":"MIT","note":"TTS multilingüe con español y ejecución en tiempo real por CPU. Su último push principal es antiguo; usar como comparación ligera, no asumir mantenimiento activo."},{"name":"OBS Studio","repo":"obsproject/obs-studio","url":"https://github.com/obsproject/obs-studio","license":"GPL-2.0","note":"Alternativa local y open source para grabar demostraciones y tutoriales de Dracky. No ofrece por sí mismo el flujo de enlace compartible de Cap."},{"name":"Wan 2.2","repo":"Wan-Video/Wan2.2","url":"https://github.com/Wan-Video/Wan2.2","license":"Apache-2.0 (modelos)","note":"Candidato frente a CogVideoX para vídeo. El modelo TI2V-5B genera 720p, pero exige mucha GPU; no asumir que funciona en la RTX 3050 de 8 GB."},{"name":"TRELLIS.2","repo":"microsoft/TRELLIS.2","url":"https://github.com/microsoft/TRELLIS.2","license":"MIT","note":"Generación de modelos 3D desde imágenes. Requiere al menos 24 GB de VRAM según sus requisitos publicados; no es viable en el PC actual."}]},{"title":"Fases 6 y 9 — Seguridad","items":[{"name":"CrowdSec","repo":"crowdsecurity/crowdsec","url":"https://github.com/crowdsecurity/crowdsec","license":"MIT","note":"IDS/IPS y detección de bots basada en logs. Complementa Fail2ban y el firewall; no sustituye protección contra ataques volumétricos."},{"name":"ClamAV","repo":"Cisco-Talos/clamav","url":"https://github.com/Cisco-Talos/clamav","license":"GPL-2.0","note":"Motor antivirus local para analizar archivos. No es una suite EDR completa ni sustituye VirusTotal."}]},{"title":"Fase 8 — Servidores Minecraft","items":[{"name":"Pterodactyl Panel","repo":"pterodactyl/panel","url":"https://github.com/pterodactyl/panel","license":"MIT","note":"Panel maduro para gestionar servidores de Minecraft y otros juegos en contenedores. Puede reducir trabajo de construir toda la gestión desde cero."},{"name":"Pelican Panel","repo":"pelican/panel","url":"https://github.com/pelican/panel","license":"AGPL-3.0","note":"Alternativa moderna del ecosistema Pterodactyl para servidores de juegos. Comparar compatibilidad de eggs, Wings y licencia."}]},{"title":"Fases 9 y 10 — Despliegue, usuarios y producto","items":[{"name":"Coolify","repo":"coollabsio/coolify","url":"https://github.com/coollabsio/coolify","license":"Apache-2.0","note":"Alternativa a Dokploy; autoalojamiento sin cuota de licencia y sin funciones bloqueadas según el proyecto. Comparar antes de migrar."},{"name":"Chatwoot","repo":"chatwoot/chatwoot","url":"https://github.com/chatwoot/chatwoot","license":"MIT (core)","note":"Bandeja de atención al cliente omnicanal para una futura beta. El directorio Enterprise usa licencia comercial y los canales externos necesitan sus cuentas."},{"name":"Authentik","repo":"goauthentik/authentik","url":"https://github.com/goauthentik/authentik","license":"MIT (core)","note":"Candidato directo para t140 frente a Authelia. Hay componentes Enterprise con licencia separada."},{"name":"Umami","repo":"umami-software/umami","url":"https://github.com/umami-software/umami","license":"MIT","note":"Analítica web respetuosa con la privacidad y autoalojable. Complemento opcional para medir uso de draky.app."}]}];
+    const DEFAULT_DONE = ["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12","t13","t34","t52","t70"];
+    const STORAGE_KEY = "draky-tracker-v14-progress-v1";
+    const ALL_TASK_IDS = new Set(PHASES.flatMap(p => p.tasks.map(t => t.id)));
+    let state = { completed: {}, notes: "", lastSaved: null };
+    let firstRender = true;
+    let toastTimer;
+
+    const $ = (id) => document.getElementById(id);
+    const escapeHTML = (value) => String(value).replace(/[&<>"']/g, ch => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[ch]));
+
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+
+    function initialState() {
+      const completed = {};
+      DEFAULT_DONE.forEach(id => completed[id] = true);
+      return { completed, notes: "", lastSaved: null };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return initialState();
+        const parsed = JSON.parse(raw);
+        const source = parsed && parsed.completed && typeof parsed.completed === "object" ? parsed.completed : {};
+        const completed = {};
+        for (const id of ALL_TASK_IDS) completed[id] = source[id] === true;
+        return {
+          completed,
+          notes: typeof parsed.notes === "string" ? parsed.notes : "",
+          lastSaved: typeof parsed.lastSaved === "string" ? parsed.lastSaved : null
+        };
+      } catch (error) {
+        console.warn("No se pudo leer el progreso local:", error);
+        return initialState();
+      }
+    }
+
+    function persist(showFeedback = false) {
+      const now = new Date();
+      state.lastSaved = now.toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          app: "Dracky Tracker",
+          version: 1,
+          completed: state.completed,
+          notes: state.notes,
+          lastSaved: state.lastSaved
+        }));
+        $("savedValue").textContent = now.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+        $("savedCaption").textContent = "Guardado en este navegador";
+        $("saveStatus").textContent = "Guardado automáticamente";
+        $("saveDot").style.background = "var(--green)";
+        $("notesStatus").textContent = "Notas guardadas automáticamente";
+        if (showFeedback) showToast("Progreso guardado correctamente ✓");
+      } catch (error) {
+        $("saveStatus").textContent = "No se pudo guardar en este navegador";
+        $("saveDot").style.background = "var(--red)";
+        $("savedCaption").textContent = "Exporta una copia JSON";
+        if (showFeedback) showToast("El navegador bloqueó el guardado. Exporta una copia JSON.");
+        console.error(error);
+      }
+    }
+
+    function getTotals() {
+      let done = 0;
+      let active = 0;
+      for (const phase of PHASES) {
+        const count = phase.tasks.filter(t => state.completed[t.id]).length;
+        done += count;
+        if (count > 0 && count < phase.tasks.length) active++;
+      }
+      const total = PHASES.reduce((n,p) => n + p.tasks.length, 0);
+      return { done, total, pending: total - done, active, pct: Math.round(done / total * 100) };
+    }
+
+    function renderSummary() {
+      const {done,total,pending,active,pct} = getTotals();
+      $("doneValue").textContent = done;
+      $("pendingValue").textContent = pending;
+      $("activeValue").textContent = active;
+      $("ringPct").textContent = pct + "%";
+      $("progressRing").style.setProperty("--progress", (pct * 3.6) + "deg");
+      $("progressRing").setAttribute("aria-label", "Progreso general: " + pct + " por ciento");
+      $("filterCount").textContent = $("taskFilter").value === "all" && !$("taskSearch").value.trim()
+        ? "Mostrando " + total + " tareas"
+        : "Mostrando " + visibleTaskCount() + " de " + total + " tareas";
+    }
+
+    function visibleTaskCount() {
+      const query = $("taskSearch").value.trim().toLocaleLowerCase("es");
+      const filter = $("taskFilter").value;
+      return PHASES.reduce((sum,phase) => sum + phase.tasks.filter(task => {
+        const done = !!state.completed[task.id];
+        const matchesFilter = filter === "all" || (filter === "done" ? done : !done);
+        const matchesQuery = !query || (task.label + " " + phase.title + " " + task.id).toLocaleLowerCase("es").includes(query);
+        return matchesFilter && matchesQuery;
+      }).length,0);
+    }
+
+    function renderPhases() {
+      const grid = $("phaseGrid");
+      const previouslyOpen = new Set([...grid.querySelectorAll("details[open]")].map(el => el.dataset.phase));
+      const query = $("taskSearch").value.trim().toLocaleLowerCase("es");
+      const filter = $("taskFilter").value;
+      let shown = 0;
+      const markup = PHASES.map((phase,index) => {
+        const done = phase.tasks.filter(t => state.completed[t.id]).length;
+        const total = phase.tasks.length;
+        const pct = Math.round(done / total * 100);
+        const tasks = phase.tasks.filter(task => {
+          const checked = !!state.completed[task.id];
+          const matchesFilter = filter === "all" || (filter === "done" ? checked : !checked);
+          const matchesQuery = !query || (task.label + " " + phase.title + " " + task.id).toLocaleLowerCase("es").includes(query);
+          return matchesFilter && matchesQuery;
+        });
+        if (!tasks.length) return "";
+        shown += tasks.length;
+        const isOpen = firstRender ? index === 0 : (query ? true : previouslyOpen.has(phase.id));
+        const rows = tasks.map(task => {
+          const checked = !!state.completed[task.id];
+          return `<label class="task-row ${checked ? "is-done" : ""}">
+            <input type="checkbox" data-task-id="${escapeHTML(task.id)}" ${checked ? "checked" : ""} aria-label="${escapeHTML(task.label)}">
+            <span class="check-ui" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="m3 8 3.1 3.1L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="task-text"><span style="color:var(--soft);font-size:9px;margin-right:6px">${escapeHTML(task.id.toUpperCase())}</span>${escapeHTML(task.label)}</span>
+          </label>`;
+        }).join("");
+        return `<details class="phase-card" data-phase="${escapeHTML(phase.id)}" ${isOpen ? "open" : ""}>
+          <summary>
+            <span class="phase-num">${String(index+1).padStart(2,"0")}</span>
+            <span><span class="phase-title">${escapeHTML(phase.title)}</span><span class="phase-meta">${escapeHTML(phase.cost)} · ${total} tareas</span></span>
+            <span class="phase-right"><span class="phase-count">${done}/${total}</span><span class="phase-arrow">⌄</span></span>
+          </summary>
+          <div class="mini-track"><span style="width:${pct}%"></span></div>
+          <div class="task-list">${rows}</div>
+        </details>`;
+      }).join("");
+      grid.innerHTML = markup || '<div class="empty-state">No hay tareas que coincidan. Prueba otra búsqueda o filtro.</div>';
+      firstRender = false;
+      $("filterCount").textContent = "Mostrando " + shown + " de 183 tareas";
+    }
+
+    function renderCandidates() {
+      const query = $("candidateSearch").value.trim().toLocaleLowerCase("es");
+      let totalShown = 0;
+      const markup = CANDIDATE_GROUPS.map(group => {
+        const items = group.items.filter(item => {
+          const searchable = (item.name + " " + item.repo + " " + item.license + " " + item.note + " " + group.title).toLocaleLowerCase("es");
+          return !query || searchable.includes(query);
+        });
+        if (!items.length) return "";
+        totalShown += items.length;
+        return `<article class="candidate-group">
+          <h4>${escapeHTML(group.title)}</h4>
+          ${items.map(item => `<div class="candidate-card">
+            <div class="candidate-top">
+              <span class="candidate-name">${escapeHTML(item.name)}</span>
+              <span class="license">${escapeHTML(item.license)}</span>
+              <a class="candidate-link" href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+            <p>${escapeHTML(item.note)}</p>
+          </div>`).join("")}
+        </article>`;
+      }).join("");
+      $("candidateGrid").innerHTML = markup || '<div class="empty-state">No hay candidatos que coincidan.</div>';
+      $("candidateCount").textContent = query ? totalShown + " / 26" : "26";
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderPhases();
+      renderCandidates();
+    }
+
+    function setAllPhases(open) {
+      document.querySelectorAll(".phase-card").forEach(card => card.open = open);
+    }
+
+    function exportProgress() {
+      const payload = {
+        app: "Dracky Tracker v14",
+        formatVersion: 1,
+        exportedAt: new Date().toISOString(),
+        completed: state.completed,
+        notes: state.notes,
+        lastSaved: state.lastSaved
+      };
+      const blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "dracky-tracker-v14-progress.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast("Copia de seguridad descargada ✓");
+    }
+
+    function importProgress(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          const source = parsed.completed && typeof parsed.completed === "object" ? parsed.completed : parsed;
+          const completed = {};
+          for (const id of ALL_TASK_IDS) completed[id] = source[id] === true;
+          state.completed = completed;
+          state.notes = typeof parsed.notes === "string" ? parsed.notes : "";
+          $("projectNotes").value = state.notes;
+          persist();
+          renderAll();
+          showToast("Progreso importado correctamente ✓");
+        } catch {
+          showToast("No se pudo importar: el archivo JSON no es válido.");
+        }
+      };
+      reader.onerror = () => showToast("No se pudo leer el archivo.");
+      reader.readAsText(file);
+    }
+
+    $("phaseGrid").addEventListener("change", event => {
+      const input = event.target.closest("input[data-task-id]");
+      if (!input) return;
+      const id = input.dataset.taskId;
+      if (!ALL_TASK_IDS.has(id)) return;
+      state.completed[id] = input.checked;
+      const openCards = new Set([...$("phaseGrid").querySelectorAll("details[open]")].map(el => el.dataset.phase));
+      renderAll();
+      // Mantener abiertas las fases visibles después de actualizar el progreso.
+      $("phaseGrid").querySelectorAll("details").forEach(card => {
+        if (openCards.has(card.dataset.phase)) card.open = true;
+      });
+      persist(true);
+    });
+
+    $("taskSearch").addEventListener("input", renderAll);
+    $("taskFilter").addEventListener("change", renderAll);
+    $("candidateSearch").addEventListener("input", renderCandidates);
+    $("expandBtn").addEventListener("click", () => setAllPhases(true));
+    $("collapseBtn").addEventListener("click", () => setAllPhases(false));
+    $("exportBtn").addEventListener("click", exportProgress);
+    $("importBtn").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (file) importProgress(file);
+      event.target.value = "";
+    });
+    $("projectNotes").addEventListener("input", event => {
+      state.notes = event.target.value;
+      persist();
+    });
+    $("clearNotesBtn").addEventListener("click", () => {
+      if (!state.notes) return;
+      if (!confirm("¿Vaciar las notas del proyecto?")) return;
+      state.notes = "";
+      $("projectNotes").value = "";
+      persist(true);
+    });
+
+    state = loadState();
+    $("projectNotes").value = state.notes;
+    if (state.lastSaved) {
+      $("savedValue").textContent = state.lastSaved.split(",").at(-1).trim();
+      $("savedCaption").textContent = "Progreso recuperado";
+      $("saveStatus").textContent = "Progreso recuperado de este navegador";
+      $("initialNotice").classList.add("hidden");
+    } else {
+      $("savedValue").textContent = "Inicial";
+      $("savedCaption").textContent = "16 checks de arranque";
+    }
+    renderAll();
+  </script>
+</body>
+</html>
