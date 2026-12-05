@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-05
-- **Qué:** recuperado y archivado el código fuente del Tracker v14 en `tracker/DrakyTracker-v14.jsx`. Se conserva como copia de referencia; no se modificó el repo privado `dracky` ni el estado de tareas en la aplicación.
+- **Qué:** preservada la fuente original del Tracker v14 y creada una copia separada `tracker/DrakyTracker-v14-candidates.jsx` con un bloque visual de candidatos al final. Añadido `tracker/CANDIDATES.md` con investigación de GitHub/documentación oficial para las fases del Tracker y las nueve apps del vídeo. Se actualizaron los índices del repositorio. Los 183 tasks y el progreso no se modificaron; la aplicación viva de Lovable sigue intacta. No se pudo despachar un subagente desde las herramientas disponibles, así que la investigación se hizo directamente.
 
 ## MCP
 
@@ -80,10 +80,14 @@ Se revisaron tres opciones:
 
 Adri compartió el código del tracker v14: **183 tareas únicas**, repartidas en **12 fases numeradas** y **16 bloques** al contar las subfases 1B, 2B, 2C y 2D.
 
-- Copia de código archivada en [`tracker/DrakyTracker-v14.jsx`](tracker/DrakyTracker-v14.jsx), recuperada del artefacto compartido por Adri el 2026-12-04.
+- Fuente original preservada en [`tracker/DrakyTracker-v14.jsx`](tracker/DrakyTracker-v14.jsx), recuperada del artefacto compartido por Adri el 2026-12-04.
+- Copia separada con el bloque visual de candidatos añadido al final de la interfaz: [`tracker/DrakyTracker-v14-candidates.jsx`](tracker/DrakyTracker-v14-candidates.jsx).
+- Informe ampliado por fase, con enlaces, licencias, costes indirectos, limitaciones y orden de evaluación: [`tracker/CANDIDATES.md`](tracker/CANDIDATES.md).
+- La sección visual usa datos independientes de `PHASES`; no altera las 183 tareas, su progreso ni las claves de persistencia.
 - El código contiene `COMPLETED_DEFAULT`, pero el estado real se carga desde `window.storage` con claves `draky-v14`, `draky-notes-v14` y `draky-ls-v14`.
 - La copia archivada es el código fuente, no un volcado de los datos guardados. No permite conocer todas las casillas marcadas actualmente. No declarar tareas completadas basándose solo en `COMPLETED_DEFAULT`.
-- La copia en `ai-bridge` es documental y no reemplaza la instancia viva del tracker. Cualquier cambio de aplicación debe respetar su ubicación original; no modificar el repo privado `dracky` sin autorización explícita.
+- La copia en `ai-bridge` es documental y no reemplaza la instancia viva del tracker. La inspección del árbol del repo privado Lovable `dracky` no encontró el código fuente del Tracker. No se ha desplegado ni actualizado el tracker vivo. Cualquier cambio allí debe localizar primero su fuente real y contar con autorización explícita.
+- No se lanzó un segundo agente en esta sesión: no había herramienta de delegación conectada. La búsqueda de GitHub y documentación oficial se hizo directamente; el informe deja constancia de ello.
 
 ## Pendiente — orden recomendado
 
