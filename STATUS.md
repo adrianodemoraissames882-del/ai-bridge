@@ -6,8 +6,8 @@
 ## Última mano
 
 - **Quién:** ChatGPT (OpenAI)
-- **Cuándo:** 2026-12-04
-- **Qué:** prueba combinada de tres especialistas Hermes (Documentación, Programación, Investigación) completada en paralelo y auditada. Tres resultados llegaron al orquestador; cero escrituras/terminal. Se recibió propuesta de arquitectura, pendiente de aprobación de Adri. No se modificó lab, configuración ni código Lovable.
+- **Cuándo:** 2026-12-05
+- **Qué:** recuperado y archivado el código fuente del Tracker v14 en `tracker/DrakyTracker-v14.jsx`. Se conserva como copia de referencia; no se modificó el repo privado `dracky` ni el estado de tareas en la aplicación.
 
 ## MCP
 
@@ -80,10 +80,10 @@ Se revisaron tres opciones:
 
 Adri compartió el código del tracker v14: **183 tareas únicas**, repartidas en **12 fases numeradas** y **16 bloques** al contar las subfases 1B, 2B, 2C y 2D.
 
-- El tracker no se duplica completo en este repositorio.
+- Copia de código archivada en [`tracker/DrakyTracker-v14.jsx`](tracker/DrakyTracker-v14.jsx), recuperada del artefacto compartido por Adri el 2026-12-04.
 - El código contiene `COMPLETED_DEFAULT`, pero el estado real se carga desde `window.storage` con claves `draky-v14`, `draky-notes-v14` y `draky-ls-v14`.
-- El código compartido no permite conocer todas las casillas marcadas actualmente. No declarar tareas completadas basándose solo en `COMPLETED_DEFAULT`.
-- Cualquier actualización del tracker debe respetar el lugar donde vive la aplicación; no modificar el repo privado `dracky` sin autorización explícita.
+- La copia archivada es el código fuente, no un volcado de los datos guardados. No permite conocer todas las casillas marcadas actualmente. No declarar tareas completadas basándose solo en `COMPLETED_DEFAULT`.
+- La copia en `ai-bridge` es documental y no reemplaza la instancia viva del tracker. Cualquier cambio de aplicación debe respetar su ubicación original; no modificar el repo privado `dracky` sin autorización explícita.
 
 ## Pendiente — orden recomendado
 
