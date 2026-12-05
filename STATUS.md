@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-05
-- **Qué:** preservada la fuente original del Tracker v14 y creada una copia separada `tracker/DrakyTracker-v14-candidates.jsx` con un bloque visual de candidatos al final. Añadido `tracker/CANDIDATES.md` con investigación de GitHub/documentación oficial para las fases del Tracker y las nueve apps del vídeo. Se actualizaron los índices del repositorio. Los 183 tasks y el progreso no se modificaron; la aplicación viva de Lovable sigue intacta. No se pudo despachar un subagente desde las herramientas disponibles, así que la investigación se hizo directamente.
+- **Qué:** preservada la fuente original del Tracker v14 y creada una copia separada `tracker/DrakyTracker-v14-candidates.jsx` con un bloque visual de candidatos al final. Añadido `tracker/CANDIDATES.md` con investigación de GitHub/documentación oficial para las fases del Tracker y las nueve apps del vídeo. Se actualizaron los índices del repositorio. Las 183 tareas y el progreso no se modificaron; la aplicación viva de Lovable sigue intacta. No se pudo despachar un subagente desde las herramientas disponibles, así que la investigación se hizo directamente.
 
 ## MCP
 
@@ -124,7 +124,7 @@ Adri compartió el código del tracker v14: **183 tareas únicas**, repartidas e
 - Auditoría de transcripts: 2 llamadas MCP de lectura del lab-fs para el hijo 1 y 5 para el hijo 2. También usaron `tool_describe` para cargar esquemas MCP. Sin terminal, web, ejecución general ni herramientas de escritura. Cero errores y resultados recibidos por el agente principal.
 - Verificación adicional con `get_file_info`: los mtime de `PROJECT.md` y `RUNICO.md` precedían la prueba; no se modificaron.
 - Matiz: el hijo 2 amplió su lectura a `modes/README.md`, el listado de `modes/` y `SOUL.md` para explicar la herencia de personalidad; permaneció en lectura MCP.
-- Resultado: capacidad de 2 subagentes simultáneos demostrada. No se ha probado 3 simultáneos, así que el objetivo completo de hasta 3 del tracker no se declara cerrado.
+- Resultado de aquella prueba inicial: 2 subagentes simultáneos demostrados. **Actualización posterior:** la delegación independiente de tres especialistas del 2026-12-04, documentada arriba en «Prueba de tres especialistas», validó la concurrencia de 3. La sincronización de t86 en el tracker vivo sigue pendiente.
 
 ## Mensaje para la siguiente IA
 
