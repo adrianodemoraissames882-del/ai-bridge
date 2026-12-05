@@ -28,6 +28,12 @@ Agente orientado a desarrollo de software, programación y tareas de ingeniería
 
 Documentación: [OpenHands](https://github.com/OpenHands/OpenHands).
 
+**[AppFlowy](https://github.com/AppFlowy-IO/AppFlowy) — AGPL-3.0**
+
+Wiki y espacio de trabajo para notas, documentos y tareas, con funciones de IA local mediante Ollama. Podría servir si necesitamos una interfaz visual para el laboratorio, pero hoy duplicaría parte del trabajo que ya hacen Markdown y Git. Mantener el repositorio como fuente canónica y no introducir AppFlowy salvo que resuelva una necesidad real de colaboración/edición visual.
+
+Documentación: [AppFlowy](https://github.com/AppFlowy-IO/AppFlowy).
+
 ### Fase 3 — Memoria persistente y RAG
 
 **[Mem0](https://github.com/mem0ai/mem0) — Apache-2.0**
@@ -101,6 +107,12 @@ Referencias: [repositorio](https://github.com/resemble-ai/chatterbox), [modelo e
 TTS multilingüe que incluye español y puede ejecutarse en tiempo real usando CPU, según el propio proyecto. Es interesante como opción ligera para la VM o equipos modestos. El último push de código principal que se observó en esta revisión fue de diciembre de 2024; antes de adoptarlo hay que evaluar mantenimiento, dependencias y calidad frente a Chatterbox/Kokoro.
 
 Documentación: [MeloTTS](https://github.com/myshell-ai/MeloTTS).
+
+**[OBS Studio](https://github.com/obsproject/obs-studio) — GPL-2.0**
+
+Alternativa local y open source para grabar demostraciones, tutoriales y pruebas de Dracky en el PC. Puede cubrir la grabación de pantalla de Cap, pero no ofrece por sí solo el servicio de alojamiento/enlace compartible de vídeos. Para demostraciones locales es una opción conocida y multiplataforma.
+
+Documentación: [OBS Studio](https://github.com/obsproject/obs-studio).
 
 **[VoiceStudio](https://github.com/debpalash/VoiceStudio) — AGPL-3.0 para la aplicación**
 
