@@ -72,7 +72,7 @@ Se revisaron tres opciones:
 |---|------|--------|
 | 1 | Investigador autónomo | ✅ según estado anterior registrado |
 | 2 | MCP servers | ✅ `lab-fs` read-only conectado y probado; `recovery_fs` preexistente |
-| 3 | Subagentes (hasta 3 simultáneos) | 🟡 2 completados; siguiente prueba combinada con 3 especialistas pendiente |
+| 3 | Subagentes (hasta 3 simultáneos) | ✅ 3 especialistas simultáneos validados en prueba read-only; sincronizar t86 en el tracker vivo sigue pendiente |
 | 4 | Control PC | ✅ base + skill en VM |
 | 5 | Open WebUI Tools | ⬜ opcional |
 
@@ -87,7 +87,7 @@ Adri compartió el código del tracker v14: **183 tareas únicas**, repartidas e
 
 ## Pendiente — orden recomendado
 
-1. **Prueba combinada de 3 especialistas:** lanzar una única delegación paralela (documentación, programación e investigación) para validar 3 subagentes y recoger propuestas para el diseño del equipo. No cambiar `config.yaml`, toolsets ni límites globales. Ver `AGENT_TEAM.md`.
+1. **Formalización del equipo multiagente:** revisar la propuesta de Hermes y obtener aprobación expresa antes de implementar cambios. La prueba read-only con tres especialistas ya está validada. No cambiar `config.yaml`, toolsets, skills ni límites globales. Ver `AGENT_TEAM.md`.
 2. Seguir poblando/revisando `~/dracky-lab` solo cuando Adri indique el próximo contenido y permita la escritura correspondiente.
 3. Reconsiderar MCP de búsqueda de contenido cuando haya más documentos o se repita la necesidad. Exigir root fijo/confinado y modo de solo lectura; no actualizar Node solo por una herramienta opcional.
 4. Después, actualizar el tracker desde su propia aplicación cuando se confirme el estado real de cada tarea.
@@ -109,7 +109,7 @@ Adri compartió el código del tracker v14: **183 tareas únicas**, repartidas e
 
 - Borrador inicial en [AGENT_TEAM.md](AGENT_TEAM.md): orquestador Dracky + especialistas de documentación, programación e investigación.
 - Define contrato de delegación, flujo, aprobación humana y límites de seguridad. No crea skills, perfiles ni automatizaciones.
-- Primera prueba combinada pendiente: tres especialistas independientes en una misma llamada; solo lectura, sin terminal ni cambios de archivos.
+- Prueba combinada completada el 2026-12-04: tres especialistas independientes en una misma delegación; solo lectura, sin terminal ni cambios de archivos. La formalización/implementación sigue pendiente de aprobación.
 
 ## Prueba de subagentes — 2026-12-04
 
