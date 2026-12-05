@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-05
-- **Qué:** preservada la fuente original del Tracker v14 y creada una copia separada `tracker/DrakyTracker-v14-candidates.jsx` con un bloque visual de candidatos al final. Añadido `tracker/CANDIDATES.md` con investigación de GitHub/documentación oficial para las fases del Tracker y las nueve apps del vídeo. Se actualizaron los índices del repositorio. Las 183 tareas y el progreso no se modificaron; la aplicación viva de Lovable sigue intacta. No se pudo despachar un subagente desde las herramientas disponibles, así que la investigación se hizo directamente.
+- **Qué:** creada `tracker/index.html`, aplicación independiente con diseño Dracky, 183 tareas interactivas, progreso global y por fase, búsqueda/filtros, notas, guardado automático local e importación/exportación JSON. Integra los 26 candidatos al final y enlaza el informe ampliado. Las fuentes originales y el progreso de Lovable siguen intactos; el guardado local no sincroniza con la antigua instancia.
 
 ## MCP
 
@@ -75,6 +75,10 @@ Se revisaron tres opciones:
 | 3 | Subagentes (hasta 3 simultáneos) | ✅ 3 especialistas simultáneos validados en prueba read-only; sincronizar t86 en el tracker vivo sigue pendiente |
 | 4 | Control PC | ✅ base + skill en VM |
 | 5 | Open WebUI Tools | ⬜ opcional |
+
+- Aplicación interactiva: [`tracker/index.html`](tracker/index.html), generada desde la fuente original y la lista de candidatos.
+- Guarda progreso/notas en `localStorage` con clave `draky-tracker-v14-progress-v1`; exporta/importa JSON.
+- El progreso es local al navegador/origen y no sincroniza con Lovable/Window Storage. Primera apertura usa solo los 16 defaults del código, no el estado real de la antigua instancia.
 
 ## Tracker v14 — referencia de planificación
 
