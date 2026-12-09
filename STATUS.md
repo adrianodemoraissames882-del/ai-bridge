@@ -6,73 +6,48 @@
 ## Última mano
 
 - **Quién:** Grok (xAI)
-- **Cuándo:** 2026-12-05
-- **Qué:** Adri aprobó (1) el equipo multiagente de 4 como arquitectura oficial en modo solo lectura, sin tocar `config.yaml`/toolsets; (2) plan t87 con Kokoro como candidato principal (sin instalar aún) y Chatterbox como fase 2 de voz. Actualizados `AGENT_TEAM.md`, `STATUS.md` y `LOG.md`.
+- **Cuándo:** 2026-12-09
+- **Qué:** Añadidas al tracker (Fase 8) tareas **t184–t191**: guías de construcción Minecraft capa a capa + análisis de mods desde el chat. Documentado en `FEATURE_MINECRAFT_BUILDS.md`. Actualizados `tracker/DrakyTracker-v14.jsx`, `tracker/index.html`, STATUS y LOG.
 
-## Decisiones de Adri — 2026-12-05
+## Decisiones de Adri — 2026-12-09
+
+| Decisión | Estado |
+|----------|--------|
+| Integrar guías paso a paso tipo WBuilds/Bloxelizer en Dracky | ✅ Aprobado (diseño + tracker) |
+| Pegar/subir archivo de mod (.jar/.zip) al chat y que Dracky lo lea | ✅ Aprobado (catálogo de bloques, **sin ejecutar** el mod) |
+| Catálogo ampliado de estructuras con bloques del mod | ✅ Aprobado |
+| Implementación código en lab | ⬜ Pendiente (no iniciada) |
+
+## Decisiones previas relevantes
 
 | Decisión | Estado |
 |----------|--------|
 | Equipo de 4 (Orquestador + Documentación + Programación + Investigación) | ✅ Oficial; operación inicial **solo lectura** |
-| Cambios `config.yaml` / toolsets / concurrencia | ❌ No autorizados |
-| Skills/perfiles nuevos | ❌ Solo con OK adicional |
-| t87 — TTS | ✅ Plan: **Kokoro** primero; **Chatterbox** fase 2 |
-| Instalación TTS | ❌ Pendiente de orden explícita + instantánea VB |
+| t87 — TTS Kokoro | ✅ Contenedor `kokoro-tts` probado (WAV OK, ~1–2 s); Chatterbox fase 2 |
+| No tocar repo privado `dracky` (Lovable) | ✅ Sigue vigente |
 
-## MCP
+## Fase 8 — Minecraft (ampliación 2026-12-09)
 
-| Servidor | Root / transport | Tools | Estado |
-|----------|------------------|-------|--------|
-| **lab-fs** | `npx @modelcontextprotocol/server-filesystem` → `/home/adri/dracky-lab` | 10 herramientas de lectura | ✅ enabled |
-| **recovery_fs** | servidor local preexistente | 4 seleccionadas | ✅ enabled |
+Además de t106–t113 (servers + crossplay), pendientes nuevas:
 
-Escritura MCP deshabilitada. Sin segundo MCP de búsqueda por ahora.
+| ID | Tarea |
+|----|--------|
+| t184 | Skill análisis mods → `blocks.json` |
+| t185 | `/mod analyze` con adjunto |
+| t186 | Guías vanilla capa a capa |
+| t187 | Guías con bloques de mods indexados |
+| t188 | Plantillas casa/torre/granja + paleta |
+| t189 | Lista de materiales exacta |
+| t190 | Export opcional Litematica / Bedrock |
+| t191 | Documentar límites (no ejecutar mods) |
 
-## Lab `~/dracky-lab`
-
-Poblado y validado por Hermes (lectura). `memory/MEMORY.md` del lab no es la memoria viva de Hermes (`~/.hermes/memories/`).
-
-## Control PC
-
-| Capa | Estado |
-|------|--------|
-| SSH Tailscale + `draky-host` + GUI Wayland | ✅ base verificada |
-| Skill `control-pc` en VM | ✅ |
-| Ampliación Brave/Steam/AppID | 🟡 documentada; pruebas individuales pendientes |
-
-## Fase 5 — Agente e Investigación
-
-| # | Tarea | Estado |
-|---|------|--------|
-| 1 | Investigador autónomo | ✅ |
-| 2 | MCP servers | ✅ lab-fs + recovery_fs |
-| 3 | Subagentes (hasta 3) | ✅ capacidad validada; `t86` en tracker vivo pendiente de marcar por Adri |
-| 4 | Control PC | ✅ base |
-| 5 | Open WebUI Tools | ⬜ opcional |
-| — | Arquitectura multiagente | ✅ **oficial** (solo lectura) — ver `AGENT_TEAM.md` |
-
-## Fase 6 — Voz (t87)
-
-| Ítem | Estado |
-|------|--------|
-| Comparativa Kokoro / Chatterbox / MeloTTS | ✅ documentada en sesión 2026-12-05 |
-| Candidato principal | **Kokoro-82M** (Apache-2.0, CPU-friendly) |
-| Fase 2 | Chatterbox (clonación / es-ES·pt-PT; upstream posiblemente retirado) |
-| Instalación | ⬜ no iniciada |
+Detalle: `FEATURE_MINECRAFT_BUILDS.md`
 
 ## Tracker
 
-- App local: `tracker/index.html` (progreso en `localStorage`, no sincroniza con Lovable).
-- No se ha marcado `t86` en Lovable desde este repo.
-
-## Pendiente — orden recomendado
-
-1. Cuando Adri lo pida: plan de comandos de prueba Kokoro (instantánea VB primero) — **sin instalar hasta OK**.
-2. Opcional: skills cortas de rol multiagente **solo lectura** (requiere OK explícito).
-3. Sincronizar `t86` en tracker vivo (Adri).
-4. Ampliación control-pc (Brave/Steam/AppID) cuando se quiera probar.
-5. MCP búsqueda de contenido solo si el lab crece y con root confinado.
+- App: `tracker/index.html` (progreso en `localStorage`).
+- Fuente: `tracker/DrakyTracker-v14.jsx` (incluye t184–t191).
 
 ## Mensaje para la siguiente IA
 
-Arquitectura multiagente **oficial** en modo solo lectura. No tocar `config.yaml`. t87: Kokoro planificado, **no instalado**. No instalar TTS ni crear skills sin OK de Adri. No tocar repo privado `dracky`.
+No tocar `config.yaml` ni repo `dracky` sin OK. Tracker actualizado con t184–t191. Feature Minecraft builds documentada; **implementación aún no empezada**. Claude debe sincronizar su tracker app con estas tareas al recibir el prompt de Adri.
