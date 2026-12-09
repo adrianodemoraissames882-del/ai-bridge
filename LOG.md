@@ -1,6 +1,7 @@
 # LOG — ai-bridge
 
 ```
+2026-12-09 | Grok (xAI; auth Adri) | Fase 8 ampliada: t184–t191 (análisis de mods desde chat + guías construcción capa a capa + catálogo con bloques de mods). FEATURE_MINECRAFT_BUILDS.md; tracker jsx + index.html actualizados.
 2026-12-05 | Grok (xAI; auth Adri) | Equipo multiagente de 4 aprobado como arquitectura oficial en modo solo lectura; t87 Kokoro como candidato principal (plan, sin instalar); Chatterbox fase 2 de voz.
 2026-12-05 | ChatGPT (OpenAI) | Creada tracker/index.html: app independiente con 183 tareas, guardado automático local, notas, filtros y backup JSON; candidatos al final. Sincronización con Lovable no realizada.
 2026-12-05 | ChatGPT (OpenAI) | Aclarada la cronología de subagentes en STATUS: la prueba posterior de 3 especialistas prevalece sobre la prueba inicial de 2.
