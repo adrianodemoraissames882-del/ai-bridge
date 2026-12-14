@@ -7,7 +7,24 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-14
-- **Qué:** Adri confirma que ya escuchó y eligió como voz definitiva la muestra `dracky-smaugish-078.wav` (base `em_alex`, filtro 0.78/0.92). Se corrige el estado documental: no queda pendiente comparar voces. Sí queda por validar la ejecución del script tras instalar FFmpeg y preparar la integración de voz en chat. También se auditó el tracker: los tres snapshots (`index.html`, `DrakyTracker-v14.jsx` y `DrakyTracker-v14-candidates.jsx`) contienen 162 tareas (t1–t162), no 183; ninguno incluye t184–t191. `index.html` conserva dos textos de contador codificados como 183, por lo que muestra un total incorrecto.
+- **Qué:** Documentada en `DRACKY_WEB_MOBILE_INTEGRATION.md` la dirección de arquitectura acordada con Adri: una infraestructura común en la VM para Lovable y la futura app móvil, API central como capa de integración, reutilización de Kokoro y Hermes/agentes, Open WebUI como conexión actual/laboratorio durante transición, PWA primero y regla de tres etapas (VM → API → interfaz). Solo se actualizó `ai-bridge`; no se inspeccionó, modificó ni desplegó el repo privado `dracky`, ni se cambiaron servicios o red.
+
+## Decisiones de Adri — 2026-12-14
+
+| Decisión / dirección | Estado |
+|----------|--------|
+| La web Lovable actual está conectada a Open WebUI | ✅ Confirmado por Adri |
+| Kokoro y los agentes de Hermes aún no están integrados como funciones de la web | ✅ Confirmado por Adri |
+| Las funciones desarrolladas en la VM deben poder utilizarse desde Lovable y la futura app móvil | ✅ Dirección acordada conceptualmente |
+| Una sola infraestructura/capacidades compartidas, sin duplicar motores entre web y móvil | ✅ Dirección acordada conceptualmente |
+| API central de Dracky para enrutar y proteger el acceso a servicios internos | 🟡 Arquitectura propuesta; por diseñar e implementar |
+| Reutilizar Kokoro de la VM desde la web/app mediante API | 🟡 Objetivo; integración pendiente |
+| Exponer agentes Hermes mediante API controlada | 🟡 Objetivo; integración pendiente |
+| PWA primero y valorar empaquetado nativo después | 🟡 Recomendación de arquitectura; pendiente de validar tras auditoría |
+| Auditoría de repo privado `dracky` en solo lectura | ⬜ Autorización explícita pendiente |
+| Modificar/desplegar repo privado `dracky` | ⛔ No autorizado |
+
+Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de aceptación: `DRACKY_WEB_MOBILE_INTEGRATION.md`.
 
 ## Decisiones de Adri — 2026-12-09
 
@@ -72,10 +89,12 @@ Detalle: `FEATURE_MINECRAFT_BUILDS.md` y `tracker/TRACKER_DELTA_t184-t191.md`.
 
 ## Mensaje para la siguiente IA
 
-1. No volver a comparar voces: Adri ya eligió `em_alex` procesada con el filtro 0.78/0.92. El siguiente trabajo TTS es alinear el valor por defecto de `dracky-tts.sh` con esa elección y validar el pipeline tras FFmpeg, sin sustituir ni borrar la muestra de referencia.
-2. Antes de conectar clientes remotos, revisar firewall, Tailscale/Funnel/Serve y limitar el puerto 8880; no exponerlo públicamente.
-3. Después, diseñar y probar el flujo de voz de extremo a extremo (entrada de voz → transcripción → respuesta del modelo → Kokoro → reproducción), con autorización antes de tocar Hermes/Open WebUI/web.
-4. Si se trabaja en el tracker, integrar t184–t191 en JSX e HTML y verificarlo; actualmente solo están en el delta y en los docs.
-5. No tocar `~/.hermes/config.yaml`, permisos, infraestructura ni el repo privado `dracky` (Lovable) sin OK. No integrar voz automáticamente sin autorización de Adri.
+1. **Arquitectura web/móvil:** leer `DRACKY_WEB_MOBILE_INTEGRATION.md`. Adri quiere que cada capacidad construida en la VM (por ejemplo Kokoro y agentes Hermes) pueda utilizarse desde Lovable y la futura app móvil a través de una capa de integración común. Distinguir siempre VM → API → interfaz; no declarar completa una función solo porque opere en la VM.
+2. La web Lovable está conectada actualmente a Open WebUI; Kokoro y los agentes no están integrados en la web. No asumir detalles internos del repo Lovable ni de su backend.
+3. La siguiente acción es pedir/esperar autorización de Adri para auditar el repo privado `dracky` en **solo lectura**. No editar ni desplegarlo. Esta actualización solo modificó `ai-bridge`.
+4. No diseñar acceso remoto abriendo puertos de servicios internos. Revisar firewall, Docker, Tailscale/Funnel/Serve y limitar el puerto 8880; no exponerlo públicamente.
+5. No volver a comparar voces: Adri ya eligió `em_alex` procesada con el filtro 0.78/0.92. El siguiente trabajo TTS es alinear el valor por defecto de `dracky-tts.sh` con esa elección y validar el pipeline tras FFmpeg, sin sustituir ni borrar la muestra de referencia.
+6. Si se trabaja en el tracker, integrar t184–t191 en JSX e HTML y verificarlo; actualmente solo están en el delta y en los docs.
+7. No tocar `~/.hermes/config.yaml`, permisos, infraestructura, red ni el repo privado `dracky` sin OK. No integrar voz automáticamente sin autorización de Adri.
 
-La implementación Minecraft y el cableado voz→chat continúan pendientes.
+La implementación Minecraft, el cableado voz→chat y la integración web/móvil continúan pendientes.
