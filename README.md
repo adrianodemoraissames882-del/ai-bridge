@@ -14,6 +14,8 @@ Este repo **no** es el código de Dracky. Solo estado, handoff e incidentes.
 2. [LOG.md](LOG.md) — historial corto
 3. [DRACKY_WEB_MOBILE_INTEGRATION.md](DRACKY_WEB_MOBILE_INTEGRATION.md) — arquitectura común VM/API/Lovable/Android, flujos Kokoro/Hermes, seguridad y plan
 4. [KOKORO_TTS.md](KOKORO_TTS.md) — estado real, pruebas y continuidad de voz Kokoro
+5. [WHISPER_STT.md](WHISPER_STT.md) — decisión, compatibilidad y estado del reconocimiento de voz
+6. [SPEACHES_DOCKER.md](SPEACHES_DOCKER.md) — despliegue Docker, configuración segura y validación STT
 5. [CACHY.md](CACHY.md) — dual boot, host y Tailscale
 6. [CONTROL_PC.md](CONTROL_PC.md) — control remoto del PC CachyOS (allowlist y comandos)
 7. [SCRIPT_IA.md](SCRIPT_IA.md) — reglas de handoff
@@ -50,6 +52,8 @@ Continúa desde Pendiente en STATUS. No toques el repo privado dracky (Lovable) 
 | AGENT_TEAM.md | Roles, flujo y seguridad del equipo multiagente |
 | DRACKY_WEB_MOBILE_INTEGRATION.md | Arquitectura y plan de integración común para web y móvil |
 | KOKORO_TTS.md | Instalación, prueba y continuidad de voz Kokoro |
+| WHISPER_STT.md | Estado STT, modelo Whisper y arquitectura aprobada |
+| SPEACHES_DOCKER.md | Guía operativa de Speaches en Docker |
 | tracker/ | Copias versionadas del código del tracker |
 | LOG.md | Historial corto |
 | CACHY.md | Host CachyOS / dual boot / Tailscale |
