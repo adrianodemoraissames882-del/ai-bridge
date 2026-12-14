@@ -1,7 +1,7 @@
 # Kokoro TTS — voz de Dracky
 
 **Última revisión:** 2026-12-14  
-**Estado:** motor/API y generación WAV tras instalar FFmpeg comprobados con las dos voces en pruebas separadas. La ejecución más reciente usó explícitamente `DRACKY_VOICE=em_alex` y generó `dracky-20261214-175810-smaugish.wav` (294 KiB, 24 kHz mono PCM s16le, 6,26 s). La selección oficial `em_alex` + filtro 0.78/0.92 queda validada a nivel de generación; falta transferir/reproducir esta nueva muestra y alinear el valor por defecto del script (sigue siendo `em_santa`). La integración con el chat sigue pendiente.  
+**Estado:** motor/API y generación WAV tras FFmpeg comprobados. La ejecución más reciente con `DRACKY_VOICE=em_alex` generó `dracky-20261214-175810-smaugish.wav` (294 KiB, 24 kHz mono PCM s16le, 6,26 s). Auditoría de espacio: los 72 archivos de voz ocupan 37 MB en total; `em_alex.pt` ocupa 512 KB; el directorio de modelos, 335 MB; la imagen Docker de Kokoro aparece con 4,87 GB en `docker system df -v`. No compensa retirar las otras voces por el ahorro estimado de solo ~36,5 MB. Falta escuchar la muestra nueva, alinear el default del script (aún `em_santa`) e integrar TTS en el chat.  
 **Ámbito:** VM Ubuntu Dracky (usuario adri). Este documento registra pruebas reales; no implica integración automática con Hermes u Open WebUI.
 
 ## 1. Estado confirmado
@@ -60,7 +60,25 @@ El script solicita un MP3 a `/v1/audio/speech`. Si encuentra FFmpeg, aplica el f
 8. La reproducción con `ffplay -nodisp -autoexit ~/dracky-*-smaugish.wav` falló porque el comodín expandió dos archivos y `ffplay` recibió dos nombres de entrada. El mensaje de error no indica que los WAV estén dañados; hay que pasar un único nombre de archivo por ejecución.
 9. Estas dos ejecuciones validan que FFmpeg crea WAV y que SCP los transfiere, pero **no validan la voz oficial elegida**: el script imprimió `Generando con voz: em_santa`. La elección definitiva de Adri continúa siendo `em_alex` con filtro 0.78/0.92; no volver a comparar las voces.
 
-## 5. RAM observada anteriormente
+## 5. Auditoría de espacio — 2026-12-14
+
+Mediciones ejecutadas dentro del contenedor `kokoro-tts` y con `docker system df -v`:
+
+| Elemento | Medición |
+|----------|----------|
+| `/app/api/src/voices/v1_0` | 37 MB |
+| Archivos de voz encontrados (nivel superior) | 72 |
+| `em_alex.pt` | 512 KB |
+| `/app/api/src/models` | 335 MB |
+| Imagen `ghcr.io/remsky/kokoro-fastapi-cpu:latest` | 4,87 GB según Docker |
+| Imagen Open WebUI | 6,38 GB según Docker |
+| Volumen Docker `open-webui` | 1,119 GB |
+
+Conclusión: para generar audio, Dracky solo necesita solicitar la voz `em_alex`; las demás voces no son necesarias para el uso funcional elegido. Sin embargo, todas las voces juntas ocupan únicamente 37 MB, por lo que eliminar las otras 71 recuperaría aproximadamente 36,5 MB (menos del 1 % del tamaño que Docker muestra para la imagen de Kokoro).
+
+**Decisión operativa:** conservar las voces incluidas por ahora. No borrar manualmente archivos dentro del contenedor ni reconstruir una imagen personalizada para un ahorro tan pequeño. Cualquier optimización futura debe hacerse mediante una imagen reproducible, no con borrados efímeros dentro de un contenedor en ejecución. No se modificó ni limpió Docker durante esta auditoría.
+
+## 6. RAM observada anteriormente
 
 En una prueba anterior se registró:
 
@@ -71,7 +89,7 @@ En una prueba anterior se registró:
 
 Es una medición histórica, no el estado actual. Evitar cargar modelos grandes de Ollama durante una generación TTS hasta volver a medir el consumo.
 
-## 6. Seguridad de red — revisar antes de integrar clientes
+## 7. Seguridad de red — revisar antes de integrar clientes
 
 Docker publicó el puerto en `0.0.0.0` y `::`, es decir, en todas las interfaces del host. La orden de despliegue no añadió autenticación de aplicación. Antes de conectar clientes remotos o integrar el servicio en la web:
 
@@ -82,7 +100,7 @@ Docker publicó el puerto en `0.0.0.0` y `::`, es decir, en todas las interfaces
 
 No se han cambiado reglas de red en esta actualización documental.
 
-## 7. Siguiente paso exacto
+## 8. Siguiente paso exacto
 
 El pipeline posterior a FFmpeg ya se ejecutó y los WAV se transfirieron. También se generó correctamente un WAV con la voz oficial `em_alex`. El siguiente paso es transferir y escuchar **ese archivo concreto** desde CachyOS. Después, alinear el valor por defecto del script (ahora sigue siendo `em_santa`) con la elección oficial, previa revisión del script.
 
@@ -109,7 +127,7 @@ ffplay -nodisp -autoexit ~/NOMBRE-EXACTO-smaugish.wav
 
 No hace falta volver a comparar voces: `em_alex` + filtro 0.78/0.92 ya es la elección de Adri. La generación de prueba con `em_alex` ya está confirmada; queda escuchar el archivo `dracky-20261214-175810-smaugish.wav`.
 
-## 8. No hacer todavía
+## 9. No hacer todavía
 
 - No integrar Kokoro con Hermes, Open WebUI, el chat web o el HUD todavía.
 - No instalar Chatterbox.
