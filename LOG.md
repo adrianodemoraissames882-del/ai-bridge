@@ -1,7 +1,8 @@
 # LOG — ai-bridge
 
 ```
-2026-12-09 | Grok (xAI; auth Adri) | Fase 8 ampliada: t184–t191 (análisis de mods desde chat + guías construcción capa a capa + catálogo con bloques de mods). FEATURE_MINECRAFT_BUILDS.md; tracker jsx + index.html actualizados.
+2026-12-14 | ChatGPT (OpenAI) | Documentado Kokoro TTS en KOKORO_TTS.md: contenedor/API probados, script dracky-tts.sh creado, FFmpeg instalado después y WAV procesado aún pendiente; corregido STATUS por discrepancia t184–t191 (delta/docs sí, snapshots JSX/HTML no).
+2026-12-09 | Grok (xAI; auth Adri) | Fase 8 ampliada: t184–t191 (análisis de mods desde chat + guías construcción capa a capa + catálogo con bloques de mods). FEATURE_MINECRAFT_BUILDS.md y delta creados. La verificación del 2026-12-14 encontró que los IDs aún no están integrados en tracker/DrakyTracker-v14.jsx ni tracker/index.html.
 2026-12-05 | Grok (xAI; auth Adri) | Equipo multiagente de 4 aprobado como arquitectura oficial en modo solo lectura; t87 Kokoro como candidato principal (plan, sin instalar); Chatterbox fase 2 de voz.
 2026-12-05 | ChatGPT (OpenAI) | Creada tracker/index.html: app independiente con 183 tareas, guardado automático local, notas, filtros y backup JSON; candidatos al final. Sincronización con Lovable no realizada.
 2026-12-05 | ChatGPT (OpenAI) | Aclarada la cronología de subagentes en STATUS: la prueba posterior de 3 especialistas prevalece sobre la prueba inicial de 2.
@@ -19,7 +20,7 @@
 2026-12-03d | ChatGPT (OpenAI; auth Adri) | CACHY.md + Clavis refs.
 2026-12-03c | ChatGPT (OpenAI; auth Adri) | Inventario CachyOS consolidado.
 2026-12-03b | ChatGPT (OpenAI; auth Adri) | Ampliación draky-host documentada.
-2026-12-03a | Grok | Control PC GUI Wayland + instantánea VB.
+2026-12-03a | Grok | Control PC GUI Wayland + instantánea VBox.
 2026-12-02b | Grok | Fix DISPLAY/Wayland konsole.
 2026-12-02a | Grok | Skill control-pc verificado.
 2026-12-01a | Grok | Wrapper ~/bin/pc OK.
