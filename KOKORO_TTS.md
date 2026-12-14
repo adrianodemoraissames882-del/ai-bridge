@@ -1,7 +1,7 @@
 # Kokoro TTS — voz de Dracky
 
 **Última revisión:** 2026-12-14  
-**Estado:** motor instalado y API probada; Adri ya eligió la voz definitiva (`em_alex` + filtro 0.78/0.92). Queda validar el script después de instalar FFmpeg y diseñar la integración de voz.  
+**Estado:** motor/API y pipeline de generación WAV tras instalar FFmpeg comprobados. En la última ejecución el script generó dos WAV con su valor por defecto actual (`em_santa`) y ambos se transfirieron a CachyOS. La voz oficial elegida sigue siendo `em_alex` + filtro 0.78/0.92; queda alinear el valor por defecto del script y ejecutar el pipeline con esa voz. La integración con el chat sigue pendiente.  
 **Ámbito:** VM Ubuntu Dracky (usuario adri). Este documento registra pruebas reales; no implica integración automática con Hermes u Open WebUI.
 
 ## 1. Estado confirmado
@@ -55,8 +55,10 @@ El script solicita un MP3 a `/v1/audio/speech`. Si encuentra FFmpeg, aplica el f
 3. La prueba manual con `em_santa` creó `prueba-raw.mp3` (38.060 bytes).
 4. Se creó el script y se ejecutó una vez. La salida fue `dracky-20261214-140330-raw.mp3`; el mensaje indicó que FFmpeg no estaba instalado. **Esta ejecución no produjo el WAV procesado.**
 5. FFmpeg se instaló después mediante APT. La instalación terminó correctamente; APT informó de 130 paquetes instalados, unos 77,5 MB de descarga total y unos 225 MB de espacio requerido.
-6. No consta una segunda ejecución de `dracky-tts.sh` después de instalar FFmpeg.
-7. El intento de SCP desde Fish falló porque el comodín remoto se expandió localmente. El `ffplay` posterior reprodujo la muestra antigua `~/dracky-smaugish-078.wav` que ya existía en CachyOS; no demuestra que se haya transferido una muestra nueva de la VM.
+6. Después de instalar FFmpeg, el script se ejecutó correctamente dos veces el 2026-12-14, con el valor por defecto actual `em_santa`. Generó `dracky-20261214-174924-smaugish.wav` (236.480 bytes; FFmpeg informó 24 kHz, mono, PCM s16le y duración 4,92 s) y `dracky-20261214-174956-smaugish.wav` (aprox. 233.472 bytes en CachyOS; 24 kHz, mono, PCM s16le y duración 4,85 s).
+7. El SCP **sí funcionó** desde Fish al entrecomillar el comodín remoto: se descargaron ambos `*-smaugish.wav` a `~/` en CachyOS.
+8. La reproducción con `ffplay -nodisp -autoexit ~/dracky-*-smaugish.wav` falló porque el comodín expandió dos archivos y `ffplay` recibió dos nombres de entrada. El mensaje de error no indica que los WAV estén dañados; hay que pasar un único nombre de archivo por ejecución.
+9. Estas dos ejecuciones validan que FFmpeg crea WAV y que SCP los transfiere, pero **no validan la voz oficial elegida**: el script imprimió `Generando con voz: em_santa`. La elección definitiva de Adri continúa siendo `em_alex` con filtro 0.78/0.92; no volver a comparar las voces.
 
 ## 5. RAM observada anteriormente
 
@@ -82,7 +84,9 @@ No se han cambiado reglas de red en esta actualización documental.
 
 ## 7. Siguiente paso exacto
 
-En la **VM Ubuntu**, volver a ejecutar primero la voz que corresponde a la muestra preferida:
+El pipeline posterior a FFmpeg ya se ejecutó y los WAV se transfirieron. El siguiente paso es validar el mismo pipeline con la voz oficial elegida y, después, alinear el valor por defecto del script:
+
+En la **VM Ubuntu**:
 
 ~~~bash
 command -v ffmpeg
@@ -91,17 +95,23 @@ DRACKY_VOICE=em_alex dracky-tts.sh "Adri, el laboratorio responde. Esta es una n
 ls -lh ~/dracky-lab/tts/
 ~~~
 
-Comprobar que aparece un archivo `*-smaugish.wav` nuevo y revisar el tamaño. Después, desde **CachyOS**, copiar el archivo usando comillas para que Fish no expanda el comodín localmente:
+En **CachyOS**, copiar con el comodín remoto entrecomillado:
 
 ~~~bash
-scp "adri@100.66.109.25:~/dracky-lab/tts/dracky-*-smaugish.wav" ~/
+scp 'adri@100.66.109.25:~/dracky-lab/tts/dracky-*-smaugish.wav' ~/
 ~~~
 
-Reproducir el nombre exacto del archivo recién descargado, no el WAV de referencia anterior. Tras validar `em_alex`, se puede generar y escuchar una muestra con `DRACKY_VOICE=em_santa` para comparar.
+Para reproducir, pasar **un único archivo** a `ffplay`, por ejemplo:
+
+~~~bash
+ffplay -nodisp -autoexit ~/NOMBRE-EXACTO-smaugish.wav
+~~~
+
+No hace falta volver a comparar voces: `em_alex` + filtro 0.78/0.92 ya es la elección de Adri.
 
 ## 8. No hacer todavía
 
-- No integrar Kokoro con Hermes, Open WebUI, el chat web o el HUD.
+- No integrar Kokoro con Hermes, Open WebUI, el chat web o el HUD todavía.
 - No instalar Chatterbox.
 - No cargar Whisper large-v3, SDXL, CogVideoX ni TripoSR en esta VM sin revisar recursos y ubicación de ejecución.
 - No modificar `~/.hermes/config.yaml`, toolsets, permisos ni el repositorio privado `dracky` (Lovable) sin autorización explícita.
