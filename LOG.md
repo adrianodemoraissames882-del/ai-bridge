@@ -1,6 +1,8 @@
 # LOG — ai-bridge
 
 ```
+2026-12-14 | ChatGPT (OpenAI) | Adri confirma voz definitiva `em_alex` + filtro 0.78/0.92; corregido STATUS/KOKORO: comparación cerrada, validación del script y flujo de voz siguen pendientes.
+```
 2026-12-14 | ChatGPT (OpenAI) | Documentado Kokoro TTS en KOKORO_TTS.md: contenedor/API probados, script dracky-tts.sh creado, FFmpeg instalado después y WAV procesado aún pendiente; corregido STATUS por discrepancia t184–t191 (delta/docs sí, snapshots JSX/HTML no).
 2026-12-09 | Grok (xAI; auth Adri) | Fase 8 ampliada: t184–t191 (análisis de mods desde chat + guías construcción capa a capa + catálogo con bloques de mods). FEATURE_MINECRAFT_BUILDS.md y delta creados. La verificación del 2026-12-14 encontró que los IDs aún no están integrados en tracker/DrakyTracker-v14.jsx ni tracker/index.html.
 2026-12-05 | Grok (xAI; auth Adri) | Equipo multiagente de 4 aprobado como arquitectura oficial en modo solo lectura; t87 Kokoro como candidato principal (plan, sin instalar); Chatterbox fase 2 de voz.
