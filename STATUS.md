@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-14
-- **Qué:** Revisado el estado real de Kokoro a partir de las salidas de la VM. Documentados el contenedor, el endpoint, las voces, el script `dracky-tts.sh`, la instalación posterior de FFmpeg y el siguiente test pendiente en `KOKORO_TTS.md`. También se corrigió la discrepancia del tracker t184–t191: el delta y la feature están en el repo, pero esos IDs no están integrados en los snapshots actuales `tracker/DrakyTracker-v14.jsx` ni `tracker/index.html`.
+- **Qué:** Adri confirma que ya escuchó y eligió como voz definitiva la muestra `dracky-smaugish-078.wav` (base `em_alex`, filtro 0.78/0.92). Se corrige el estado documental: no queda pendiente comparar voces. Sí queda por validar la ejecución del script tras instalar FFmpeg y preparar la integración de voz en chat. También se mantiene la discrepancia t184–t191: el delta está documentado, pero esos IDs no están integrados en los snapshots actuales del tracker.
 
 ## Decisiones de Adri — 2026-12-09
 
@@ -23,8 +23,8 @@
 | Decisión | Estado |
 |----------|--------|
 | Equipo de 4 (Orquestador + Documentación + Programación + Investigación) | ✅ Oficial; operación inicial **solo lectura** |
-| t87 — Kokoro TTS | ✅ Motor Docker instalado y API de voces/prosa probada; voz Smaugish de referencia elegida como muestra. Script de respuesta nuevo creado; **pipeline del script tras instalar FFmpeg pendiente de volver a probar** |
-| Voz base oficial | ⬜ Pendiente de comparar la referencia anterior basada en `em_alex` con una muestra procesada de `em_santa` |
+| t87 — Kokoro TTS | 🟡 Motor Docker instalado y voz definitiva elegida (`em_alex` + filtro 0.78/0.92). Script creado; falta validar su salida procesada tras instalar FFmpeg y completar el flujo de respuesta de Dracky |
+| Voz base oficial | ✅ Elegida por Adri: `em_alex` procesada con `asetrate=24000*0.78,aresample=24000,atempo=0.92` (`dracky-smaugish-078.wav`) |
 | Respuesta automática por voz en chat | ⬜ Pendiente; no integrado con Hermes/Open WebUI/web |
 | No tocar repo privado `dracky` (Lovable) | ✅ Sigue vigente |
 
@@ -37,8 +37,8 @@
 | MP3 de prueba con `em_santa` | ✅ Generado (38.060 bytes); no consta escuchado |
 | Script `~/bin/dracky-tts.sh` | ✅ Creado; ejecutado antes de instalar FFmpeg y generó solo MP3 crudo |
 | FFmpeg en VM | ✅ Instalación APT terminó correctamente el 2026-12-14 |
-| WAV Smaugish generado por el script después de FFmpeg | ⬜ Pendiente |
-| Voz oficial definitiva | ⬜ Pendiente de comparar muestras procesadas |
+| WAV Smaugish generado por el script después de FFmpeg | ⬜ Pendiente de validar (la muestra definitiva ya existe; no repetir la comparación de voces) |
+| Voz oficial definitiva | ✅ Seleccionada por Adri: `em_alex` + filtro 0.78/0.92 |
 | Integración automática con Hermes/Open WebUI/web/HUD | ⬜ Pendiente |
 
 Detalle y comandos de continuidad: `KOKORO_TTS.md`.
@@ -71,10 +71,10 @@ Detalle: `FEATURE_MINECRAFT_BUILDS.md` y `tracker/TRACKER_DELTA_t184-t191.md`.
 
 ## Mensaje para la siguiente IA
 
-1. Leer `KOKORO_TTS.md` y continuar en la VM ejecutando el script **después** de la instalación de FFmpeg. Probar primero `DRACKY_VOICE=em_alex`, porque la muestra Smaugish que Adri eligió procedía de esa voz; comparar `em_santa` después.
-2. No afirmar que el nuevo WAV existe hasta ver el resultado del script y su tamaño. Para SCP desde Fish, citar el argumento remoto entre comillas.
-3. Revisar la exposición del puerto 8880 antes de dar acceso a clientes remotos.
+1. No volver a comparar voces: Adri ya eligió `em_alex` procesada con el filtro 0.78/0.92. El siguiente trabajo TTS es alinear el valor por defecto de `dracky-tts.sh` con esa elección y validar el pipeline tras FFmpeg, sin sustituir ni borrar la muestra de referencia.
+2. Antes de conectar clientes remotos, revisar firewall, Tailscale/Funnel/Serve y limitar el puerto 8880; no exponerlo públicamente.
+3. Después, diseñar y probar el flujo de voz de extremo a extremo (entrada de voz → transcripción → respuesta del modelo → Kokoro → reproducción), con autorización antes de tocar Hermes/Open WebUI/web.
 4. Si se trabaja en el tracker, integrar t184–t191 en JSX e HTML y verificarlo; actualmente solo están en el delta y en los docs.
-5. No tocar `~/.hermes/config.yaml`, permisos, infraestructura, ni el repo privado `dracky` (Lovable) sin OK. No integrar voz automáticamente sin autorización de Adri.
+5. No tocar `~/.hermes/config.yaml`, permisos, infraestructura ni el repo privado `dracky` (Lovable) sin OK. No integrar voz automáticamente sin autorización de Adri.
 
 La implementación Minecraft y el cableado voz→chat continúan pendientes.
