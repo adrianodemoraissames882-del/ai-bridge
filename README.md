@@ -12,12 +12,13 @@ Este repo **no** es el código de Dracky. Solo estado, handoff e incidentes.
 
 1. [STATUS.md](STATUS.md) — estado actual (lab + Cachy)
 2. [LOG.md](LOG.md) — historial corto
-3. [KOKORO_TTS.md](KOKORO_TTS.md) — estado real, pruebas y continuidad de voz Kokoro
-4. [CACHY.md](CACHY.md) — dual boot, host y Tailscale
-5. [CONTROL_PC.md](CONTROL_PC.md) — control remoto del PC CachyOS (allowlist y comandos)
-6. [SCRIPT_IA.md](SCRIPT_IA.md) — reglas de handoff
-7. [INCIDENT_HERMES_ROLLBACK.md](INCIDENT_HERMES_ROLLBACK.md) — si hablas de passwords/VM rota
-8. [AGENT_TEAM.md](AGENT_TEAM.md) — diseño inicial del equipo multiagente Dracky
+3. [DRACKY_WEB_MOBILE_INTEGRATION.md](DRACKY_WEB_MOBILE_INTEGRATION.md) — arquitectura común VM/API/Lovable/Android, flujos Kokoro/Hermes, seguridad y plan
+4. [KOKORO_TTS.md](KOKORO_TTS.md) — estado real, pruebas y continuidad de voz Kokoro
+5. [CACHY.md](CACHY.md) — dual boot, host y Tailscale
+6. [CONTROL_PC.md](CONTROL_PC.md) — control remoto del PC CachyOS (allowlist y comandos)
+7. [SCRIPT_IA.md](SCRIPT_IA.md) — reglas de handoff
+8. [INCIDENT_HERMES_ROLLBACK.md](INCIDENT_HERMES_ROLLBACK.md) — si hablas de passwords/VM rota
+9. [AGENT_TEAM.md](AGENT_TEAM.md) — diseño inicial del equipo multiagente Dracky
 
 ## Frase para arrancar (Claude / Grok)
 
@@ -25,6 +26,7 @@ Este repo **no** es el código de Dracky. Solo estado, handoff e incidentes.
 Lee raw en orden:
 https://raw.githubusercontent.com/adrianodemoraissames882-del/ai-bridge/main/STATUS.md
 https://raw.githubusercontent.com/adrianodemoraissames882-del/ai-bridge/main/LOG.md
+https://raw.githubusercontent.com/adrianodemoraissames882-del/ai-bridge/main/DRACKY_WEB_MOBILE_INTEGRATION.md
 https://raw.githubusercontent.com/adrianodemoraissames882-del/ai-bridge/main/KOKORO_TTS.md
 https://raw.githubusercontent.com/adrianodemoraissames882-del/ai-bridge/main/SCRIPT_IA.md
 
@@ -46,6 +48,7 @@ Continúa desde Pendiente en STATUS. No toques el repo privado dracky (Lovable) 
 |---------|-----|
 | STATUS.md | Estado operativo |
 | AGENT_TEAM.md | Roles, flujo y seguridad del equipo multiagente |
+| DRACKY_WEB_MOBILE_INTEGRATION.md | Arquitectura y plan de integración común para web y móvil |
 | KOKORO_TTS.md | Instalación, prueba y continuidad de voz Kokoro |
 | tracker/ | Copias versionadas del código del tracker |
 | LOG.md | Historial corto |
