@@ -7,8 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-14
-- **Qué:** Speaches CPU: pull correcto (11/11 capas) de `ghcr.io/speaches-ai/speaches:latest-cpu`. Digest registrado: `ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8`; Image ID `21e3df06d842`; Docker mostró 3.04 GB de uso en disco y 852 MB de content size. Compose validado, puerto 8787 libre y limitado a loopback, healthcheck efectivo validado. La imagen todavía no se ha arrancado; no se ha creado el contenedor ni descargado el modelo mediante Speaches. No se modificaron los 12 contenedores existentes. Actualizados SPEACHES_DOCKER.md, WHISPER_STT.md, STATUS.md y LOG.md.
-
+- **Qué:** Speaches CPU: imagen oficial descargada (11/11 capas) con digest `ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8`. Adri ejecutó `docker compose up -d` desde `~/dracky-lab/speaches`: red independiente `speaches_default` creada y contenedor `dracky-speaches` arrancado; publicación `127.0.0.1:8787->8000/tcp`. La primera lectura inmediata mostró `Up Less than a second (health: starting)`; logs aún vacíos. Health/API no están confirmados, modelo aún no descargado y no hay transcripción. No se recrearon ni modificaron los 12 contenedores existentes. Actualizados SPEACHES_DOCKER.md, WHISPER_STT.md, STATUS.md y LOG.md.
 ## Decisiones de Adri — 2026-12-14
 
 | Decisión / dirección | Estado |
@@ -82,7 +81,7 @@ Detalle y comandos de continuidad: `KOKORO_TTS.md`.
 | Importaciones y CPU INT8 | ✅ importaciones correctas; CTranslate2 reporta int8 entre los compute types CPU |
 | large-v3 manual | ✅ descargado en ~/dracky-lab/whisper/models/large-v3/, ocupa 2,9 GB; todavía no se ha cargado ni transcrito audio |
 | Imagen Speaches CPU | ✅ Pull completado, 11/11 capas; digest `ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8`, Image ID `21e3df06d842`, 3.04 GB en disco / 852 MB content size según Docker |
-| Contenedor Speaches Docker | ⬜ Aún no creado ni arrancado |
+| Contenedor Speaches Docker | 🟡 Creado y arrancado; primer estado `health: starting`; salud aún no confirmada |
 | API / transcripción española | ⬜ Pendiente |
 | Integración Open WebUI / Hermes / web / móvil | ⬜ Pendiente, posterior a la validación |
 
