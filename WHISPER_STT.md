@@ -1,7 +1,7 @@
 # Whisper STT — reconocimiento de voz de Dracky
 
 **Última actualización:** 2026-12-14  
-**Estado:** dependencias de prueba y modelo large-v3 descargados en la VM; imagen CPU oficial descargada; contenedor `dracky-speaches` creado y arrancado con health `starting` en la primera lectura. API y transcripción pendientes.  
+**Estado:** dependencias de prueba y modelo large-v3 descargados en la VM; imagen CPU oficial descargada; contenedor `dracky-speaches` arrancado y `healthy`; `/health` autenticado devuelve HTTP 200. Descarga de modelo gestionada por Speaches e inferencia pendientes.  
 **Tarea original del tracker:** “Whisper large-v3 instalado (reconocimiento de voz)” — NO marcar como completada todavía.
 
 ## 1. Decisión vigente
@@ -105,9 +105,9 @@ La descarga terminó correctamente y el modelo ocupa aproximadamente 2,9 GB en d
 - Contenedor `dracky-speaches` creado y `Started`, usando la imagen CPU descargada y con el puerto `127.0.0.1:8787->8000/tcp`.
 - En la consulta inmediata, `docker compose ps` mostró `Up Less than a second (health: starting)`.
 - Los logs posteriores mostraron `Application startup complete` y Uvicorn escuchando en `0.0.0.0:8000`; las peticiones sin Bearer quedaron registradas como 403.
-- Uvicorn completó el startup. `/health` sin credenciales devuelve HTTP 403; la misma ruta con `Authorization: Bearer` y SPEACHES_API_KEY devuelve HTTP 200. El healthcheck Docker actual no envía credenciales y por eso permanece en `starting`; el Compose se debe ajustar para autenticarse de forma segura.
+- Uvicorn completó el startup. `/health` sin credenciales devuelve HTTP 403; con `Authorization: Bearer` y SPEACHES_API_KEY devuelve HTTP 200. El healthcheck se corrigió con `CMD-SHELL`, `printf` y `curl --config -` leyendo `$API_KEY` en tiempo de ejecución. Tras recrear solo Speaches y esperar 35 segundos, `docker compose ps` mostró `healthy`; `docker inspect` informó `Estado=running | Salud=healthy` y los dos últimos health checks registraron código `0`.
 - `dracky-speaches` consumía 117.5 MiB / límite 5 GiB, CPU 3.04%, 6 PIDs. La VM mostró 5.8 GiB disponibles y 1.5 GiB de swap usada. Los 12 contenedores existentes seguían activos.
-- El contenedor incluye `/usr/bin/curl` y Python. Falta corregir el healthcheck para enviar Bearer desde la variable API_KEY interna sin hardcodear el secreto, recrear solo Speaches y confirmar healthy.
+- El contenedor incluye `/usr/bin/curl` y Python; el healthcheck autenticado está aplicado y confirmado healthy sin hardcodear el secreto.
 - Todavía no se ha descargado el modelo mediante Speaches ni se ha probado inferencia.
 ## 5. Despliegue Speaches previsto
 
@@ -145,7 +145,7 @@ La documentación oficial confirma:
 2. Crear ~/dracky-lab/speaches/compose.yaml y .env local; generar una API key aleatoria sin mostrarla en pantalla.
 3. Ejecutar docker compose config -q (validación, sin arrancar contenedor) y revisar que solo publica en loopback.
 4. ✅ Descargar la imagen latest-cpu y registrar su digest: `ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8`.
-5. ✅ Crear y arrancar solo dracky-speaches; el primer estado fue `health: starting`. ⬜ Confirmar healthcheck/API, logs y memoria. No alterar los demás contenedores.
+5. ✅ Crear y arrancar solo dracky-speaches; healthcheck autenticado confirmado `healthy` (dos últimos checks código 0). API `/health` devuelve 200 con Bearer. No alterar los demás contenedores.
 6. Descargar el modelo mediante la API de Speaches (no preload_models en el primer arranque); verificar /v1/models.
 7. Hacer una transcripción breve en español con large-v3, pasando la API key. Medir duración, CPU, RSS/memoria del contenedor y memoria disponible de la VM. La prueba debe conservarse mientras dure la validación.
 8. Repetir tras el TTL de 300 segundos para verificar descarga de memoria y nueva carga.
