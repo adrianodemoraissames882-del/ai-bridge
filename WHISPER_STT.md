@@ -1,7 +1,7 @@
 # Whisper STT — reconocimiento de voz de Dracky
 
 **Última actualización:** 2026-12-14  
-**Estado:** dependencias de prueba y modelo large-v3 descargados en la VM; imagen CPU oficial descargada; contenedor `dracky-speaches` arrancado y `healthy`; `/health` autenticado devuelve HTTP 200. Descarga de modelo gestionada por Speaches e inferencia pendientes.  
+**Estado:** dependencias de prueba y copia manual de large-v3 descargadas en la VM; imagen CPU oficial y contenedor `dracky-speaches` desplegados (`healthy`); `/health` autenticado devuelve HTTP 200; el registro confirma large-v3 con español. Descarga gestionada por Speaches e inferencia aún pendientes.  
 **Tarea original del tracker:** “Whisper large-v3 instalado (reconocimiento de voz)” — NO marcar como completada todavía.
 
 ## 1. Decisión vigente
@@ -109,6 +109,20 @@ La descarga terminó correctamente y el modelo ocupa aproximadamente 2,9 GB en d
 - `dracky-speaches` consumía 117.5 MiB / límite 5 GiB, CPU 3.04%, 6 PIDs. La VM mostró 5.8 GiB disponibles y 1.5 GiB de swap usada. Los 12 contenedores existentes seguían activos.
 - El contenedor incluye `/usr/bin/curl` y Python; el healthcheck autenticado está aplicado y confirmado healthy sin hardcodear el secreto.
 - Todavía no se ha descargado el modelo mediante Speaches ni se ha probado inferencia.
+### 4.5 Registro de modelos y línea base antes de descargar — 2026-12-14
+
+Adri consultó `GET /v1/registry?task=automatic-speech-recognition` con Bearer. El registro devuelve `Systran/faster-whisper-large-v3` y la lista de idiomas incluye `es`; por tanto, el identificador de modelo seleccionado está disponible para la API de Speaches y declara soporte para español.
+
+Medición tomada inmediatamente antes de solicitar la descarga:
+- RAM VM: 9,0 GiB total; 3,3 GiB usada; 285 MiB libre; 5,7 GiB buff/cache; **5,7 GiB disponible**.
+- Swap: 4,0 GiB total; 1,5 GiB usada; 2,5 GiB libre.
+- Disco raíz: 84 GB total, 45 GB usados, **36 GB libres** (56%).
+- Speaches en reposo: **132,6 MiB / 5 GiB**, 0,15% CPU, 6 PIDs.
+
+La consulta no descargó ni cargó el modelo. El paso siguiente es el POST autenticado documentado por Speaches: `/v1/models/Systran/faster-whisper-large-v3`. La caché persistente del servicio es `~/dracky-lab/speaches/hf-hub-cache/`; se espera que la descarga necesite alrededor de 3 GB adicionales. Se conserva sin modificar la copia manual de 2,9 GB en `~/dracky-lab/whisper/models/large-v3/`.
+
+**Estado exacto al cerrar esta comprobación:** no se ha ejecutado el POST, no se ha confirmado el modelo en `GET /v1/models`, no se ha hecho inferencia y la tarea del tracker sigue pendiente. No conectar aún clientes ni cambiar límites Docker. Medir recursos tras la descarga y durante la primera transcripción antes de decidir si el límite inicial de 5 GiB RAM / 6 GiB memoria+swap y 2 CPU es suficiente.
+
 ## 5. Despliegue Speaches previsto
 
 Directorio independiente en la VM:
