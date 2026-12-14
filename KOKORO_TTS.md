@@ -1,7 +1,7 @@
 # Kokoro TTS — voz de Dracky
 
 **Última revisión:** 2026-12-14  
-**Estado:** motor instalado y API probada; pipeline de voz procesada creado, pendiente de validación tras instalar FFmpeg.  
+**Estado:** motor instalado y API probada; Adri ya eligió la voz definitiva (`em_alex` + filtro 0.78/0.92). Queda validar el script después de instalar FFmpeg y diseñar la integración de voz.  
 **Ámbito:** VM Ubuntu Dracky (usuario adri). Este documento registra pruebas reales; no implica integración automática con Hermes u Open WebUI.
 
 ## 1. Estado confirmado
@@ -15,21 +15,19 @@
 - Se generó `~/dracky-lab/tts/prueba-raw.mp3` con `em_santa`; tamaño registrado: 38.060 bytes.
 - El script `~/bin/dracky-tts.sh` se creó y se añadió `~/bin` al PATH mediante `.bashrc`.
 
-## 2. Voz de referencia y decisión pendiente
+## 2. Voz definitiva elegida
 
-El archivo que Adri prefirió fue `dracky-smaugish-078.wav`, conservado en CachyOS. El usuario eligió ese resultado por sonar más grave e imponente.
-
-La muestra anterior que sirvió de origen fue la segunda prueba, generada con `em_alex`; el filtro aplicado fue:
+Adri confirma que ya escuchó y eligió `dracky-smaugish-078.wav`, conservado en CachyOS, porque suena más grave e imponente. La muestra procede de `em_alex` y se procesó con:
 
 ~~~bash
 asetrate=24000*0.78,aresample=24000,atempo=0.92
 ~~~
 
-El script actual usa `em_santa` por defecto. Esa voz todavía no ha sido escuchada en su versión procesada Smaugish. Por tanto:
-
-- Muestra de referencia que gustó: base `em_alex` + filtro 0.78/0.92.
-- Candidato actual del script: `em_santa`.
-- Voz oficial definitiva: **pendiente de comparación** entre los resultados procesados.
+- Voz oficial elegida: **`em_alex`**.
+- Procesado elegido: **0.78 / 0.92**.
+- Muestra de referencia: `dracky-smaugish-078.wav`.
+- No volver a comparar `em_alex` con `em_santa`, ni pedir a Adri que vuelva a escuchar la muestra.
+- El script todavía tiene `em_santa` como valor por defecto; debe alinearse con la elección de Adri antes de usarlo como generador habitual.
 - El archivo de referencia es una muestra, no un audio que se amplía con cada respuesta. Cada respuesta futura deberá sintetizar un audio nuevo con Kokoro.
 
 ## 3. Script actual
@@ -46,7 +44,7 @@ dracky-tts.sh "Texto que debe decir Dracky"
 Variables admitidas por el script:
 
 - `KOKORO_URL`: por defecto `http://127.0.0.1:8880`.
-- `DRACKY_VOICE`: por defecto `em_santa`.
+- `DRACKY_VOICE`: actualmente por defecto `em_santa`; pendiente cambiarlo a `em_alex`, que es la voz elegida por Adri.
 
 El script solicita un MP3 a `/v1/audio/speech`. Si encuentra FFmpeg, aplica el filtro y genera un archivo `*-smaugish.wav`; si no lo encuentra, conserva únicamente el MP3 `*-raw.mp3`.
 
