@@ -87,6 +87,10 @@ Python 3.14 no es por sí solo un bloqueo: CTranslate2 añadió soporte para Pyt
 
 **Estado del tracker original:** “Whisper large-v3 instalado (reconocimiento de voz)” sigue pendiente hasta que el modelo se instale y se valide una transcripción real. No modificar las casillas del tracker en esta fase.
 
+### Nota de compatibilidad faster-whisper (verificación 2026-12-14)
+
+La versión estable disponible en PyPI sigue siendo `faster-whisper 1.2.1` (31-10-2025). Esta versión falla con PyAV 19 porque usa el argumento `metadata_errors` eliminado por PyAV 19; el arreglo ya está en la rama principal, pero no se ha publicado una nueva versión en PyPI. **La instalación deberá fijar `av<19`** (por ejemplo, `av==18.0.0`) hasta que exista release corregido. También existe un reporte de TypeError con Python 3.14; el mantenedor no pudo reproducirlo y lo trasladó a una Discussion. No es un fallo confirmado, pero se prefiere Python 3.13 para el primer entorno si está disponible. El soporte CPython 3.14 de CTranslate2 por sí solo no garantiza que toda la capa faster-whisper funcione. Evidencia y enlaces en `WHISPER_STT.md`.
+
 ## Fase 8 — Minecraft (ampliación 2026-12-09)
 
 Además de t106–t113 (servers + crossplay), se documentaron estas tareas nuevas:
