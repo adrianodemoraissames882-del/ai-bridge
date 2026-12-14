@@ -7,8 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-14
-- **Qué:** Speaches arrancó y completó startup de Uvicorn. GET `/health` sin Bearer devuelve HTTP 403; con `SPEACHES_API_KEY` devuelve HTTP 200. El healthcheck actual no envía credenciales y por eso queda `health: starting`; se ajustará con `CMD-SHELL`, `printf` a stdin de curl y expansión de `$API_KEY` en tiempo de ejecución, sin quitar autenticación ni hardcodear el secreto. Consumo en reposo: 117.5 MiB / 5 GiB, CPU 3.04%, 6 PIDs. VM: 5.8 GiB disponibles y 1.5 GiB de swap usada. Los 12 contenedores existentes seguían activos. curl y Python están disponibles dentro del contenedor. No se ha descargado el modelo mediante Speaches. Actualizados SPEACHES_DOCKER.md y WHISPER_STT.md; STATUS y LOG reflejan esta comprobación.
-
+- **Qué:** Speaches ya está `healthy`. El primer `/health` sin credenciales devolvió 403; con Bearer y `SPEACHES_API_KEY` devuelve 200. Se corrigió el healthcheck con `CMD-SHELL`, `printf` y `curl --config -` leyendo `$API_KEY` desde el entorno del contenedor, sin quitar la autenticación ni hardcodear el secreto. Adri recreó únicamente `dracky-speaches` y esperó 35 segundos: `docker compose ps` mostró `Up 35 seconds (healthy)`; `docker inspect` dio `Estado=running | Salud=healthy`, y los dos últimos checks tuvieron código 0. Puerto sigue `127.0.0.1:8787->8000/tcp`. Consumo anterior a este ajuste: 117.5 MiB / 5 GiB, CPU 3.04%, 6 PIDs; 12 contenedores existentes seguían activos. Modelo vía API e inferencia siguen pendientes. Actualizados SPEACHES_DOCKER.md, WHISPER_STT.md, STATUS.md y LOG.md.
 ## Decisiones de Adri — 2026-12-14
 
 | Decisión / dirección | Estado |
@@ -82,9 +81,9 @@ Detalle y comandos de continuidad: `KOKORO_TTS.md`.
 | Importaciones y CPU INT8 | ✅ importaciones correctas; CTranslate2 reporta int8 entre los compute types CPU |
 | large-v3 manual | ✅ descargado en ~/dracky-lab/whisper/models/large-v3/, ocupa 2,9 GB; todavía no se ha cargado ni transcrito audio |
 | Imagen Speaches CPU | ✅ Pull completado, 11/11 capas; digest `ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8`, Image ID `21e3df06d842`, 3.04 GB en disco / 852 MB content size según Docker |
-| Contenedor Speaches Docker | 🟡 Arrancado; Uvicorn listo; healthcheck queda `starting` por HTTP 403 sin Bearer. `/health` con Bearer devuelve HTTP 200 |
+| Contenedor Speaches Docker | ✅ `dracky-speaches` running + healthy; healthcheck autenticado con dos checks código 0 |
 | API /health | ✅ HTTP 200 con Bearer API key; 403 sin credenciales |
-| Healthcheck Docker | 🟡 Pendiente de corregir para enviar API_KEY de forma segura |
+| Healthcheck Docker | ✅ Autenticado; `healthy`; dos últimos checks código 0 |
 | Modelo / transcripción española | ⬜ Pendiente |
 | Integración Open WebUI / Hermes / web / móvil | ⬜ Pendiente, posterior a la validación |
 
@@ -94,7 +93,7 @@ Detalle y comandos de continuidad: `KOKORO_TTS.md`.
 
 - Documento operativo: SPEACHES_DOCKER.md.
 - Imagen CPU descargada con `docker compose pull speaches`; digest registrado: `ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8`.
-- `docker compose up -d` ejecutado: red `speaches_default` creada y contenedor `dracky-speaches` arrancado en `127.0.0.1:8787`; Uvicorn completó startup. `/health` devuelve 403 sin auth y 200 con Bearer.
+- `docker compose up -d` ejecutado: red `speaches_default` creada y contenedor `dracky-speaches` arrancado en `127.0.0.1:8787`; Uvicorn completó startup. Healthcheck corregido para usar Bearer con `$API_KEY` en runtime; recreado solo Speaches. `docker compose ps` mostró `healthy`; `docker inspect` confirmó `running/healthy` y dos últimos checks con código 0. `/health` da 403 sin auth y 200 con Bearer.
 - Imagen: ghcr.io/speaches-ai/speaches:latest-cpu.
 - Servicio independiente dracky-speaches, proyecto en ~/dracky-lab/speaches.
 - CPU only: WHISPER__INFERENCE_DEVICE=cpu, WHISPER__COMPUTE_TYPE=int8, dos hilos y un worker.
