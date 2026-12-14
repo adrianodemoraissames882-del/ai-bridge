@@ -79,13 +79,17 @@ Diagnóstico solo de lectura, realizado en CachyOS y en la VM Ubuntu:
 
 En el host, `VirtualBoxVM` consumía aproximadamente 8,6 GiB RSS; la VM explica la mayor parte de la presión de RAM observada. En el invitado había 4 vCPU y 5,1 GiB disponibles; GPU no visible. Los contenedores de Dracky estaban activos y no se detuvieron.
 
-**Decisión técnica provisional:** ejecutar Whisper en CachyOS usando la RTX 3050, y mantener la VM como backend/orquestador. No instalar Whisper large-v3 en CPU dentro de la VM sin probar primero los límites de memoria. No hace falta instalar el CUDA Toolkit completo solo para el runtime: la documentación actual de faster-whisper indica cuBLAS CUDA 12 + cuDNN 9 para CUDA 12 y ofrece como alternativa instalar estas bibliotecas con paquetes Python dentro de un entorno aislado. Evitar por ahora el paquete Arch `cuda` completo (el paquete consultado figura con 6,0 GiB instalados).
+**Corrección de arquitectura por decisión explícita de Adri (2026-12-14): todos los motores y servicios de Dracky deben ejecutarse dentro de la VM Ubuntu. No instalar Whisper ni otros motores en CachyOS; la RTX 3050 del host no será dependencia de Dracky. Whisper se probará en CPU dentro de la VM con INT8, midiendo RAM pico, duración y calidad antes de integrarlo con Hermes. La VM dispone de 4 vCPU, 9 GiB asignados y 5,1 GiB disponibles en la captura; no se cambiarán recursos ni contenedores sin revisar y aprobarlo.
 
 Python 3.14 no es por sí solo un bloqueo: CTranslate2 añadió soporte para Python 3.14 en 4.6.1 y PyPI publica wheels cp314; aun así, se debe probar en un venv dedicado y no modificar el Python del sistema.
 
 **Pendiente:** crear entorno virtual aislado en CachyOS, instalar `faster-whisper` junto a las bibliotecas CUDA 12/cuDNN 9 documentadas por el proyecto, cargar `large-v3` con `compute_type=int8_float16`, verificar que CTranslate2 detecta CUDA y transcribir una muestra española. Para la prueba de inferencia, cerrar la VM de forma ordenada o liberar RAM de forma controlada; no matar el proceso VirtualBox ni detener contenedores a la fuerza. Más adelante, exponer un endpoint privado accesible por Tailscale; no publicar un puerto de Whisper a Internet.
 
 **Estado del tracker original:** “Whisper large-v3 instalado (reconocimiento de voz)” sigue pendiente hasta que el modelo se instale y se valide una transcripción real. No modificar las casillas del tracker en esta fase.
+
+### Decisión de arquitectura de Adri — 2026-12-14: Dracky VM-only
+
+Adri confirma que quiere que todos los motores de Dracky se ejecuten dentro de la VM Ubuntu, no en CachyOS. La RTX 3050 del host no será una dependencia. Whisper se instalará en la VM y se probará en CPU con INT8; el rendimiento y el consumo de RAM deben medirse antes de integrar. No cambiar recursos de VirtualBox, Docker ni contenedores existentes sin revisión y aprobación. El plan actualizado está en `WHISPER_STT.md`.
 
 ### Nota de compatibilidad faster-whisper (verificación 2026-12-14)
 
