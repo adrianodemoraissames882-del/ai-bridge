@@ -1,7 +1,7 @@
 # Speaches en Docker — Dracky STT
 
 **Fecha:** 2026-12-14  
-**Estado:** diseño aprobado; dependencias de prueba y copia inicial de large-v3 existen en la VM; despliegue Docker todavía pendiente.
+**Estado:** imagen CPU oficial descargada correctamente; contenedor aún no creado ni arrancado; modelo gestionado por Speaches y prueba de transcripción pendientes.
 
 ## Objetivo
 
@@ -70,6 +70,18 @@ services:
 
 **Puerto:** comprobar antes que 8787 está libre. La asignación 127.0.0.1:8787:8000 limita acceso al loopback de Ubuntu. No sustituir por 8787:8000 ni 0.0.0.0:8787:8000.
 
+## Estado real de la descarga de imagen — 2026-12-14
+
+- Comando ejecutado desde `~/dracky-lab/speaches`: `docker compose pull speaches`.
+- Resultado: **Pull correcto, 11/11 capas completadas**.
+- Tag descargado: `ghcr.io/speaches-ai/speaches:latest-cpu`.
+- Image ID observado: `21e3df06d842`.
+- Uso en disco reportado por Docker: **3.04 GB**.
+- Content size reportado por Docker: **852 MB** (conservar esta métrica tal como la mostró el CLI; no equipararla al uso en disco).
+- RepoDigest registrado: `ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8`.
+- La imagen está descargada, pero **todavía no se ha ejecutado**: no hay contenedor `dracky-speaches` creado ni arrancado según el último paso confirmado.
+- El Compose fue validado con `docker compose config -q`; se comprobó el puerto loopback `127.0.0.1:8787`, CPU INT8, 2 hilos, 1 worker, límites de memoria y el healthcheck mediante comparación del valor efectivo esperado.
+
 ## Preparación paso a paso (VM Ubuntu)
 
 ### 1. Comprobaciones antes de escribir
@@ -120,7 +132,23 @@ No usar docker compose config sin -q al compartir la salida, porque puede mostra
 
 ### 4. Pull y arranque del nuevo servicio
 
-Una vez validado Compose:
+**Ya completado:** el pull de la imagen CPU se realizó correctamente el 2026-12-14. El digest observado es:
+
+```text
+ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8
+```
+
+El Image ID corto fue `21e3df06d842`; Docker mostró 3.04 GB de uso en disco y 852 MB de content size. No repetir el pull es necesario salvo que se quiera actualizar el tag. La imagen todavía no se ha arrancado.
+
+Siguiente acción, solo después de comprobar el estado inicial de Docker/VM: ejecutar `docker compose up -d` desde este directorio y revisar salud/logs/memoria.
+
+~~~bash
+cd ~/dracky-lab/speaches
+docker compose up -d
+docker compose ps
+docker compose logs --tail=80 speaches
+~~~
+
 
 ~~~bash
 cd ~/dracky-lab/speaches
