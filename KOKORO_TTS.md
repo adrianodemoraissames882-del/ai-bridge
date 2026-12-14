@@ -1,8 +1,8 @@
 # Kokoro TTS — voz de Dracky
 
 **Última revisión:** 2026-12-14  
-**Estado:** motor/API y generación WAV tras FFmpeg comprobados. La ejecución más reciente con `DRACKY_VOICE=em_alex` generó `dracky-20261214-175810-smaugish.wav` (294 KiB, 24 kHz mono PCM s16le, 6,26 s). Auditoría de espacio: los 72 archivos de voz ocupan 37 MB en total; `em_alex.pt` ocupa 512 KB; el directorio de modelos, 335 MB; la imagen Docker de Kokoro aparece con 4,87 GB en `docker system df -v`. No compensa retirar las otras voces por el ahorro estimado de solo ~36,5 MB. Falta escuchar la muestra nueva, alinear el default del script (aún `em_santa`) e integrar TTS en el chat.  
-**Ámbito:** VM Ubuntu Dracky (usuario adri). Este documento registra pruebas reales; no implica integración automática con Hermes u Open WebUI.
+**Estado:** motor/API y generación WAV tras FFmpeg comprobados. La ejecución más reciente con `DRACKY_VOICE=em_alex` generó `dracky-20261214-175810-smaugish.wav` (294 KiB, 24 kHz mono PCM s16le, 6,26 s). Auditoría de espacio: los 72 archivos de voz ocupan 37 MB en total; `em_alex.pt` ocupa 512 KB; el directorio de modelos, 335 MB; la imagen Docker de Kokoro aparece con 4,87 GB en `docker system df -v`. No compensa retirar las otras voces por el ahorro estimado de solo ~36,5 MB. **Limpieza local completada en CachyOS:** eliminados directamente con `rm -f` los dos WAV antiguos de prueba con `em_santa`; se verificó con `ls` que solo quedan la prueba reciente `dracky-20261214-175810-smaugish.wav` y la referencia `dracky-smaugish-078.wav`. Esta operación elimina las entradas de archivo del directorio, pero no garantiza borrado forense de bloques en Btrfs/SSD ni elimina posibles copias en snapshots. Falta escuchar la muestra nueva, alinear el default del script (aún `em_santa`) e integrar TTS en el chat.  
+**Ámbito:** VM Ubuntu Dracky (usuario adri) y pruebas WAV locales en CachyOS. Este documento registra pruebas reales; no implica integración automática con Hermes u Open WebUI.
 
 ## 1. Estado confirmado
 
@@ -59,8 +59,31 @@ El script solicita un MP3 a `/v1/audio/speech`. Si encuentra FFmpeg, aplica el f
 7. El SCP **sí funcionó** desde Fish al entrecomillar el comodín remoto: se descargaron ambos `*-smaugish.wav` a `~/` en CachyOS.
 8. La reproducción con `ffplay -nodisp -autoexit ~/dracky-*-smaugish.wav` falló porque el comodín expandió dos archivos y `ffplay` recibió dos nombres de entrada. El mensaje de error no indica que los WAV estén dañados; hay que pasar un único nombre de archivo por ejecución.
 9. Estas dos ejecuciones validan que FFmpeg crea WAV y que SCP los transfiere, pero **no validan la voz oficial elegida**: el script imprimió `Generando con voz: em_santa`. La elección definitiva de Adri continúa siendo `em_alex` con filtro 0.78/0.92; no volver a comparar las voces.
+10. Después, Adri ejecutó `DRACKY_VOICE=em_alex dracky-tts.sh ...`. El script confirmó `em_alex` y creó en la VM `/home/adri/dracky-lab/tts/dracky-20261214-175810-smaugish.wav` (294 KiB; 24 kHz, mono, PCM s16le; 6,26 s). La generación con la voz elegida quedó validada; falta transferir y escuchar esta muestra concreta en CachyOS.
 
-## 5. Auditoría de espacio — 2026-12-14
+## 5. Limpieza de pruebas WAV en CachyOS — 2026-12-14
+
+Adri pidió eliminar por comando los WAV antiguos y evitar la papelera. Antes de borrar, `ls -lh ~/dracky-*.wav` confirmó estos cuatro archivos:
+
+- `dracky-20261214-174924-smaugish.wav` — 236 KiB, prueba antigua con `em_santa`.
+- `dracky-20261214-174956-smaugish.wav` — 233 KiB, prueba antigua con `em_santa`.
+- `dracky-20261214-175810-smaugish.wav` — 301 KiB, prueba reciente con `em_alex`.
+- `dracky-smaugish-078.wav` — 318 KiB, muestra de referencia oficial.
+
+Comando ejecutado correctamente en Fish:
+
+~~~fish
+rm -f -- "$HOME/dracky-20261214-174924-smaugish.wav" "$HOME/dracky-20261214-174956-smaugish.wav"
+~~~
+
+Verificación posterior con `ls -lh "$HOME"/dracky-*.wav`: solo aparecieron los dos archivos que debían conservarse:
+
+- `/home/adriano/dracky-20261214-175810-smaugish.wav`
+- `/home/adriano/dracky-smaugish-078.wav`
+
+**Alcance del borrado:** `rm -f` quitó los dos archivos del directorio sin usar la papelera. No equivale a un borrado seguro/forense: en Btrfs y SSD no garantiza sobrescritura de bloques, y snapshots o copias independientes podrían conservar datos. No se inspeccionaron ni modificaron snapshots, papelera, backups ni el sistema de archivos. No ejecutar `shred`, balance, limpieza de snapshots ni otras operaciones de almacenamiento sin revisar primero el diseño Btrfs/Snapper y obtener aprobación.
+
+## 6. Auditoría de espacio — 2026-12-14
 
 Mediciones ejecutadas dentro del contenedor `kokoro-tts` y con `docker system df -v`:
 
@@ -78,7 +101,7 @@ Conclusión: para generar audio, Dracky solo necesita solicitar la voz `em_alex`
 
 **Decisión operativa:** conservar las voces incluidas por ahora. No borrar manualmente archivos dentro del contenedor ni reconstruir una imagen personalizada para un ahorro tan pequeño. Cualquier optimización futura debe hacerse mediante una imagen reproducible, no con borrados efímeros dentro de un contenedor en ejecución. No se modificó ni limpió Docker durante esta auditoría.
 
-## 6. RAM observada anteriormente
+## 7. RAM observada anteriormente
 
 En una prueba anterior se registró:
 
@@ -89,7 +112,7 @@ En una prueba anterior se registró:
 
 Es una medición histórica, no el estado actual. Evitar cargar modelos grandes de Ollama durante una generación TTS hasta volver a medir el consumo.
 
-## 7. Seguridad de red — revisar antes de integrar clientes
+## 8. Seguridad de red — revisar antes de integrar clientes
 
 Docker publicó el puerto en `0.0.0.0` y `::`, es decir, en todas las interfaces del host. La orden de despliegue no añadió autenticación de aplicación. Antes de conectar clientes remotos o integrar el servicio en la web:
 
@@ -100,7 +123,7 @@ Docker publicó el puerto en `0.0.0.0` y `::`, es decir, en todas las interfaces
 
 No se han cambiado reglas de red en esta actualización documental.
 
-## 8. Siguiente paso exacto
+## 9. Siguiente paso exacto
 
 El pipeline posterior a FFmpeg ya se ejecutó y los WAV se transfirieron. También se generó correctamente un WAV con la voz oficial `em_alex`. El siguiente paso es transferir y escuchar **ese archivo concreto** desde CachyOS. Después, alinear el valor por defecto del script (ahora sigue siendo `em_santa`) con la elección oficial, previa revisión del script.
 
@@ -127,7 +150,7 @@ ffplay -nodisp -autoexit ~/NOMBRE-EXACTO-smaugish.wav
 
 No hace falta volver a comparar voces: `em_alex` + filtro 0.78/0.92 ya es la elección de Adri. La generación de prueba con `em_alex` ya está confirmada; queda escuchar el archivo `dracky-20261214-175810-smaugish.wav`.
 
-## 9. No hacer todavía
+## 10. No hacer todavía
 
 - No integrar Kokoro con Hermes, Open WebUI, el chat web o el HUD todavía.
 - No instalar Chatterbox.
