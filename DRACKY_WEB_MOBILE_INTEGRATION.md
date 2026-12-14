@@ -141,7 +141,9 @@ Así se reutiliza el mismo motor Kokoro. No se instala una segunda instancia en 
 - Voz definitiva elegida: `em_alex`.
 - Procesado de referencia: `asetrate=24000*0.78,aresample=24000,atempo=0.92`.
 - Archivo de referencia: `dracky-smaugish-078.wav`.
-- La selección ya está cerrada. La validación pendiente del script tras instalar FFmpeg es una comprobación técnica del pipeline, no una nueva comparación de voces.
+- La selección ya está cerrada: Adri transfirió y escuchó en CachyOS la muestra `dracky-20261214-175810-smaugish.wav` generada con `em_alex` y confirmó que le gusta. Se conserva `em_alex` con el procesamiento `asetrate=24000*0.78,aresample=24000,atempo=0.92` y la referencia `dracky-smaugish-078.wav`.
+- El hito de instalación/generación y validación auditiva de Kokoro en la VM corresponde a `t87` y puede marcarse completado en esa capa. El valor por defecto de `~/bin/dracky-tts.sh` sigue siendo `em_santa`; queda pendiente revisar y alinear el script con `em_alex`.
+- Esto **no** significa que el chat, Lovable o Android reproduzcan respuestas por voz: el cableado de respuesta → TTS → audio y la API de producto siguen pendientes.
 - El script `~/bin/dracky-tts.sh` y el detalle operativo están en `KOKORO_TTS.md`.
 
 ## 5. Ejemplo completo: Hermes y los agentes
