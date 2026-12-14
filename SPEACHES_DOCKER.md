@@ -1,0 +1,227 @@
+# Speaches en Docker — Dracky STT
+
+**Fecha:** 2026-12-14  
+**Estado:** diseño aprobado; dependencias de prueba y copia inicial de large-v3 existen en la VM; despliegue Docker todavía pendiente.
+
+## Objetivo
+
+Desplegar un servicio de reconocimiento de voz autohospedado en la VM Ubuntu Dracky. Speaches proporciona la API HTTP compatible con OpenAI; faster-whisper/CTranslate2 ejecuta el modelo Whisper large-v3 en CPU INT8. Kokoro permanece como servicio TTS independiente.
+
+## Decisiones
+
+- Todo Dracky permanece dentro de Ubuntu VM; CachyOS y su RTX 3050 no participan.
+- Servicio independiente Docker: dracky-speaches.
+- Imagen CPU: ghcr.io/speaches-ai/speaches:latest-cpu (documentación oficial).
+- Modelo STT: Systran/faster-whisper-large-v3.
+- WHISPER__INFERENCE_DEVICE=cpu, WHISPER__COMPUTE_TYPE=int8, WHISPER__CPU_THREADS=2, WHISPER__NUM_WORKERS=1.
+- STT_MODEL_TTL=300: descargar modelo de RAM después de cinco minutos sin uso.
+- ENABLE_UI=false y API_KEY aleatoria.
+- Primer acceso solo por 127.0.0.1 del invitado; no publicar en LAN/Internet.
+- El nuevo proyecto Compose mantiene su red separada. No conectar ni recrear Open WebUI, Kokoro, Hermes u otros contenedores todavía.
+
+## Por qué Speaches
+
+Speaches es el servidor/API; Whisper large-v3 es el modelo. Speaches utiliza faster-whisper para STT y proporciona una API compatible con OpenAI, streaming y gestión dinámica de modelos. No se instala un segundo motor Whisper a mano para producción. La integración de clientes llega tras validar STT.
+
+## Compose previsto
+
+Crear ~/dracky-lab/speaches/compose.yaml con:
+
+~~~yaml
+services:
+  speaches:
+    image: ghcr.io/speaches-ai/speaches:latest-cpu
+    container_name: dracky-speaches
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:8787:8000"
+    environment:
+      API_KEY: "\${SPEACHES_API_KEY:?Define SPEACHES_API_KEY en .env}"
+      ENABLE_UI: "false"
+      LOG_LEVEL: "info"
+      STT_MODEL_TTL: "300"
+      WHISPER__INFERENCE_DEVICE: "cpu"
+      WHISPER__COMPUTE_TYPE: "int8"
+      WHISPER__CPU_THREADS: "2"
+      WHISPER__NUM_WORKERS: "1"
+    volumes:
+      - ./hf-hub-cache:/home/ubuntu/.cache/huggingface/hub
+    mem_limit: 5g
+    memswap_limit: 6g
+    cpus: 2.0
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+~~~
+
+**Límite de recursos:** 5 GiB RAM, 6 GiB incluyendo memoria+swap y 2 CPU es un límite inicial de contención, no una garantía de que large-v3 vaya a caber en cualquier momento. Medir durante la primera inferencia. Si hay OOM, no aumentar el límite ni cerrar otros servicios automáticamente: parar solo Speaches y revisar.
+
+**Puerto:** comprobar antes que 8787 está libre. La asignación 127.0.0.1:8787:8000 limita acceso al loopback de Ubuntu. No sustituir por 8787:8000 ni 0.0.0.0:8787:8000.
+
+## Preparación paso a paso (VM Ubuntu)
+
+### 1. Comprobaciones antes de escribir
+
+~~~bash
+echo "===== PUERTO 8787 ====="
+ss -ltnp | grep -E ':(8787)\\b' || echo "8787 libre"
+
+echo "===== HERRAMIENTAS ====="
+command -v docker
+docker compose version
+command -v curl
+python3 --version
+
+echo "===== ESPACIO Y RAM ====="
+df -h ~/dracky-lab
+free -h
+~~~
+
+Si 8787 está ocupado, detenerse y escoger otro puerto loopback libre; no matar el proceso que lo usa.
+
+### 2. Crear directorio y .env privado
+
+~~~bash
+mkdir -p ~/dracky-lab/speaches/hf-hub-cache
+cd ~/dracky-lab/speaches
+umask 077
+python3 -c 'import secrets; print("SPEACHES_API_KEY=" + secrets.token_urlsafe(48))' > .env
+chmod 600 .env
+~~~
+
+No imprimir .env, no pegar su contenido en chat y no subirlo a Git. La clave se usará desde el archivo local de entorno.
+
+### 3. Crear el Compose
+
+Pegar exactamente el bloque YAML de la sección “Compose previsto” en:
+
+~/dracky-lab/speaches/compose.yaml
+
+Después validar sin arrancar servicios:
+
+~~~bash
+cd ~/dracky-lab/speaches
+docker compose config -q && echo "COMPOSE VALIDADO"
+~~~
+
+No usar docker compose config sin -q al compartir la salida, porque puede mostrar la API key ya interpolada.
+
+### 4. Pull y arranque del nuevo servicio
+
+Una vez validado Compose:
+
+~~~bash
+cd ~/dracky-lab/speaches
+docker compose pull
+docker image inspect ghcr.io/speaches-ai/speaches:latest-cpu --format '{{index .RepoDigests 0}}'
+docker compose up -d
+docker compose ps
+docker compose logs --tail=80 speaches
+~~~
+
+Registrar el digest devuelto para reproducibilidad. Solo debe aparecer el servicio dracky-speaches en este proyecto. No ejecutar comandos Compose desde otra carpeta ni usar -f con los proyectos existentes.
+
+### 5. Verificar salud y API
+
+~~~bash
+curl --fail http://127.0.0.1:8787/health
+~~~
+
+Para consultar registry/modelos, usar la clave desde el .env sin mostrarla:
+
+~~~bash
+cd ~/dracky-lab/speaches
+set -a
+. ./.env
+set +a
+curl --fail --silent \\
+  -H "Authorization: Bearer $SPEACHES_API_KEY" \\
+  http://127.0.0.1:8787/v1/registry?task=automatic-speech-recognition
+~~~
+
+Si el healthcheck no está sano, revisar docker compose logs --tail=120 speaches y no descargar el modelo aún.
+
+### 6. Descargar el modelo desde Speaches
+
+Speaches recomienda que su propio gestor descargue/controle los modelos. El directorio ~/dracky-lab/whisper/models/large-v3 fue descargado previamente mediante faster-whisper.utils.download_model; no se ha demostrado que sea una caché HF Hub reutilizable directamente por Speaches. No fabricar symlinks ni copiar metadata a mano.
+
+~~~bash
+cd ~/dracky-lab/speaches
+set -a
+. ./.env
+set +a
+curl --fail --show-error --silent \\
+  -X POST \\
+  -H "Authorization: Bearer $SPEACHES_API_KEY" \\
+  http://127.0.0.1:8787/v1/models/Systran/faster-whisper-large-v3
+~~~
+
+La primera descarga puede ocupar unos 3 GB adicionales en hf-hub-cache. Hay espacio libre en la VM para mantener ambas copias. No borrar la anterior hasta terminar la prueba y confirmar la copia gestionada por Speaches.
+
+Comprobar el listado:
+
+~~~bash
+curl --fail --silent \\
+  -H "Authorization: Bearer $SPEACHES_API_KEY" \\
+  http://127.0.0.1:8787/v1/models
+~~~
+
+### 7. Transcripción
+
+Usar un audio de prueba corto en español, por ejemplo un WAV/MP3 de 5–15 segundos, y sustituir /ruta/al/audio-espanol.wav por su ruta real:
+
+~~~bash
+curl --fail --show-error \\
+  -H "Authorization: Bearer $SPEACHES_API_KEY" \\
+  -F "file=@/ruta/al/audio-espanol.wav" \\
+  -F "model=Systran/faster-whisper-large-v3" \\
+  -F "language=es" \\
+  http://127.0.0.1:8787/v1/audio/transcriptions
+~~~
+
+Registrar resultado textual, tiempo de respuesta y consumo máximo. Durante la prueba, en otra terminal:
+
+~~~bash
+watch -n 2 'free -h; echo; docker stats --no-stream dracky-speaches'
+~~~
+
+Después de 5 minutos sin llamadas, verificar en logs/estadísticas que el modelo se descarga de RAM (el contenedor seguirá activo). Repetir la petición para comprobar que vuelve a cargar.
+
+### 8. Parada de emergencia del servicio nuevo
+
+Solo desde su directorio:
+
+~~~bash
+cd ~/dracky-lab/speaches
+docker compose stop speaches
+~~~
+
+Esto detiene solo Speaches, no usa down, no toca volúmenes y no modifica los otros contenedores.
+
+## Integración posterior (NO ejecutar todavía)
+
+- Integrar Open WebUI mediante su configuración de Audio (motor OpenAI, base URL http://speaches:8000/v1, modelo Systran/faster-whisper-large-v3 y API key no vacía) una vez que open-webui y Speaches compartan una red Docker privada.
+- El contenedor Open WebUI actual usa la red legacy bridge; Speaches tendrá su propia red Compose. No asumir DNS entre redes ni configurar http://speaches hasta preparar esa conectividad.
+- No cambiar/recrear Open WebUI ahora. Documentar primero cómo se inició y guardar una copia segura de su configuración antes de integrar.
+- Después evaluar API central Dracky y Hermes. Web y móvil no deben llamar directamente al puerto interno de Speaches.
+
+## Referencias
+
+- https://speaches.ai/installation/
+- https://speaches.ai/configuration/
+- https://speaches.ai/usage/model-discovery/
+- https://speaches.ai/usage/speech-to-text/
+- https://speaches.ai/usage/open-webui-integration/
+- https://github.com/speaches-ai/speaches
