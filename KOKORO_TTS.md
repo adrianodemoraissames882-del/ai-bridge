@@ -132,7 +132,7 @@ La muestra definitiva ya se ha transferido y reproducido en CachyOS. Adri ha con
 
 Después, la siguiente etapa de producto será diseñar y probar el cableado de texto-respuesta → TTS → audio reproducible y, siguiendo `DRACKY_WEB_MOBILE_INTEGRATION.md`, integrar Kokoro a través de una API central autenticada. No conectar Lovable ni el móvil directamente al puerto 8880 ni exponer ese servicio públicamente.
 
-**Tracker:** la tarea `t87` (“Kokoro TTS instalado (voz personalizada de dragón)”) puede marcarse como completada en la etapa VM: motor/API operativos y voz personalizada validada por Adri. Esto no significa que la respuesta por voz esté integrada en el chat; esa parte sigue pendiente.
+**Tracker original de Adri (TXT, 2026-12-14):** la tarea “Kokoro TTS instalado (voz personalizada de dragón)” ya aparece marcada como completada. Este original no asigna IDs a las tareas; no trasladar automáticamente a él el ID `t87`, que pertenece al snapshot JSX/HTML archivado en este repositorio. La validación auditiva confirma ese hito en la VM, pero no significa que la respuesta por voz esté integrada en el chat; esa parte sigue pendiente.
 
 ## 10. No hacer todavía
 
