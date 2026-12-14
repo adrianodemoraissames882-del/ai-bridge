@@ -1,7 +1,7 @@
 # Speaches en Docker — Dracky STT
 
 **Fecha:** 2026-12-14  
-**Estado:** imagen CPU oficial descargada correctamente; contenedor aún no creado ni arrancado; modelo gestionado por Speaches y prueba de transcripción pendientes.
+**Estado:** imagen CPU oficial descargada; contenedor `dracky-speaches` creado y arrancado; primer estado observado `health: starting`. Healthcheck, API, descarga de modelo e inferencia aún pendientes.
 
 ## Objetivo
 
@@ -79,9 +79,29 @@ services:
 - Uso en disco reportado por Docker: **3.04 GB**.
 - Content size reportado por Docker: **852 MB** (conservar esta métrica tal como la mostró el CLI; no equipararla al uso en disco).
 - RepoDigest registrado: `ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8`.
-- La imagen está descargada, pero **todavía no se ha ejecutado**: no hay contenedor `dracky-speaches` creado ni arrancado según el último paso confirmado.
+- La imagen quedó descargada y después se creó/arrancó `dracky-speaches`; detalles en la sección siguiente.
 - El Compose fue validado con `docker compose config -q`; se comprobó el puerto loopback `127.0.0.1:8787`, CPU INT8, 2 hilos, 1 worker, límites de memoria y el healthcheck mediante comparación del valor efectivo esperado.
 
+## Estado real del primer arranque — 2026-12-14
+
+Desde `~/dracky-lab/speaches`, Adri ejecutó:
+
+~~~bash
+docker compose up -d
+docker compose ps
+docker compose logs --tail=80 speaches
+~~~
+
+Resultado observado:
+- Red nueva `speaches_default`: creada correctamente.
+- Contenedor `dracky-speaches`: creado y `Started`.
+- Imagen: `ghcr.io/speaches-ai/speaches:latest-cpu`.
+- Publicación observada: `127.0.0.1:8787->8000/tcp`, limitada al loopback del invitado.
+- `docker compose ps` en la consulta realizada inmediatamente después del arranque mostró `Up Less than a second (health: starting)`.
+- `docker compose logs --tail=80 speaches` no devolvió líneas en esa lectura temprana.
+- **No está confirmado todavía como healthy**. La siguiente tarea es repetir comprobaciones después de que termine el arranque: `/health`, `docker compose ps`, `docker inspect` del health status y logs. No descargar el modelo hasta verificar health/API.
+
+Los 12 contenedores preexistentes no se recrearon ni modificaron; Speaches es un proyecto Compose independiente.
 ## Preparación paso a paso (VM Ubuntu)
 
 ### 1. Comprobaciones antes de escribir
@@ -138,16 +158,7 @@ No usar docker compose config sin -q al compartir la salida, porque puede mostra
 ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8
 ```
 
-El Image ID corto fue `21e3df06d842`; Docker mostró 3.04 GB de uso en disco y 852 MB de content size. No repetir el pull es necesario salvo que se quiera actualizar el tag. La imagen todavía no se ha arrancado.
-
-Siguiente acción, solo después de comprobar el estado inicial de Docker/VM: ejecutar `docker compose up -d` desde este directorio y revisar salud/logs/memoria.
-
-~~~bash
-cd ~/dracky-lab/speaches
-docker compose up -d
-docker compose ps
-docker compose logs --tail=80 speaches
-~~~
+El Image ID corto fue `21e3df06d842`; Docker mostró 3.04 GB de uso en disco y 852 MB de content size. No repetir el pull es necesario salvo que se quiera actualizar el tag. El primer `docker compose up -d` ya se ejecutó correctamente. El contenedor aparece `Up` pero con health `starting` en la lectura inmediata; logs todavía vacíos. Próximo paso: comprobar salud real y endpoint API antes de descargar el modelo.
 
 
 ~~~bash
