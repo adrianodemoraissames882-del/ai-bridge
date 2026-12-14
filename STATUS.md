@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-14
-- **Qué:** Documentada la arquitectura común VM→API→Lovable/PWA Android y, además, validado el pipeline TTS después de instalar FFmpeg: dos WAV generados por `dracky-tts.sh` con el valor por defecto actual `em_santa` y transferidos con SCP a CachyOS. El intento anterior de `ffplay` pasó dos archivos a la vez por el comodín y por eso falló; no era un fallo de generación. Después, Adri ejecutó `DRACKY_VOICE=em_alex dracky-tts.sh ...`: el script confirmó `em_alex` y creó `dracky-20261214-175810-smaugish.wav` (294 KiB; 24 kHz, mono, PCM s16le; 6,26 s). La generación con la voz oficial ya está validada; queda transferir y escuchar ese archivo concreto y alinear el valor por defecto del script (todavía `em_santa`). Auditoría de espacio en el contenedor Kokoro: 72 archivos de voz ocupan 37 MB, `em_alex.pt` ocupa 512 KB, el directorio de modelos 335 MB y la imagen Docker figura con 4,87 GB. Retirar las otras voces ahorraría solo ~36,5 MB, por lo que se decidió conservarlas y no alterar el contenedor. Solo se actualizó `ai-bridge`; no se tocó el script, la VM, Docker, la red ni el repo privado `dracky`.
+- **Qué:** Revisados los documentos y el tracker completo de `ai-bridge`; actualizada la documentación de TTS tras la escucha final de Adri. La muestra `dracky-20261214-175810-smaugish.wav`, generada con `em_alex`, fue transferida a CachyOS y reproducida con `ffplay`; Adri confirmó que le gusta. Se cierra la selección de voz: `em_alex` + filtro `asetrate=24000*0.78,aresample=24000,atempo=0.92`. `t87` queda completada en la capa VM. El default de `~/bin/dracky-tts.sh` sigue siendo `em_santa`; revisarlo y cambiarlo a `em_alex` queda pendiente, sin modificarlo en esta actualización. En CachyOS se eliminaron con `rm -f` los dos WAV antiguos con `em_santa`; se verificó que siguen la muestra `dracky-20261214-175810-smaugish.wav` y la referencia `dracky-smaugish-078.wav`. Se corrigió el recuento documental del tracker: 183 tareas únicas en snapshots JSX/HTML; `t184–t191` siguen fuera del tracker interactivo. Solo se actualizaron documentos de `ai-bridge`; no se tocó VM, Docker, script, red ni repo privado `dracky`.
 
 ## Decisiones de Adri — 2026-12-14
 
@@ -40,7 +40,7 @@ Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de acep
 | Decisión | Estado |
 |----------|--------|
 | Equipo de 4 (Orquestador + Documentación + Programación + Investigación) | ✅ Oficial; operación inicial **solo lectura** |
-| t87 — Kokoro TTS | 🟡 Motor Docker y API disponibles; FFmpeg genera WAV y SCP ya transfirió los archivos de prueba. También está validada la generación con la voz oficial `em_alex` (`dracky-20261214-175810-smaugish.wav`, 294 KiB, 6,26 s); falta transferir/escuchar esta muestra concreta, alinear el default del script (aún `em_santa`) y completar el flujo de respuesta de Dracky |
+| t87 — Kokoro TTS | ✅ Completada en capa VM: contenedor/API disponibles, WAV generado con `em_alex`, transferido a CachyOS y escuchado/aprobado por Adri. Pendiente alinear default del script (aún `em_santa`) e integrar la respuesta por voz en chat/API/web/móvil |
 | Voz base oficial | ✅ Elegida por Adri: `em_alex` procesada con `asetrate=24000*0.78,aresample=24000,atempo=0.92` (`dracky-smaugish-078.wav`) |
 | Paquetes de voces Kokoro | ✅ Auditoría: 72 archivos ocupan 37 MB; `em_alex.pt` pesa 512 KB. Se conservan las demás voces: borrarlas recuperaría solo ~36,5 MB y no compensa modificar la imagen |
 | Respuesta automática por voz en chat | ⬜ Pendiente; no integrado con Hermes/Open WebUI/web |
@@ -55,9 +55,9 @@ Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de acep
 | MP3 de prueba con `em_santa` | ✅ Generado (38.060 bytes); no consta escuchado |
 | Script `~/bin/dracky-tts.sh` | ✅ Creado y ejecutado tras instalar FFmpeg; generó dos WAV además de los MP3 crudos. El valor por defecto actual es `em_santa` |
 | FFmpeg en VM | ✅ Instalado; dos conversiones MP3→WAV completadas el 2026-12-14 |
-| WAV Smaugish | ✅ Generados `dracky-20261214-174924-smaugish.wav` y `dracky-20261214-174956-smaugish.wav` con `em_santa` y transferidos a CachyOS. Generado también `dracky-20261214-175810-smaugish.wav` con `em_alex` (294 KiB, 6,26 s); falta transferir y escuchar esta muestra concreta. `ffplay` debe recibir un único archivo por ejecución |
+| WAV Smaugish | ✅ Generados y transferidos. Adri reprodujo `dracky-20261214-175810-smaugish.wav` con `ffplay` y confirmó que le gusta. Se conservaron esa prueba y `dracky-smaugish-078.wav`; los dos WAV antiguos `em_santa` se eliminaron con `rm -f` y se verificó la lista restante |
 | Espacio de voces Kokoro | ✅ 72 archivos = 37 MB; `em_alex.pt` = 512 KB; modelos = 335 MB; imagen Kokoro = 4,87 GB. No se borran voces: ahorro estimado ~36,5 MB, no compensa |
-| Voz oficial definitiva | ✅ Seleccionada por Adri: `em_alex` + filtro 0.78/0.92. Generación con `DRACKY_VOICE=em_alex` validada el 2026-12-14; falta escuchar la nueva muestra y cambiar el default del script, que sigue en `em_santa` |
+| Voz oficial definitiva | ✅ Seleccionada y validada auditivamente por Adri: `em_alex` + filtro 0.78/0.92. El default del script sigue en `em_santa`; queda alinearlo tras revisar el archivo |
 | Integración automática con Hermes/Open WebUI/web/HUD | ⬜ Pendiente |
 
 Detalle y comandos de continuidad: `KOKORO_TTS.md`.
@@ -81,13 +81,32 @@ Además de t106–t113 (servers + crossplay), se documentaron estas tareas nueva
 
 Detalle: `FEATURE_MINECRAFT_BUILDS.md` y `tracker/TRACKER_DELTA_t184-t191.md`.
 
-## Tracker — discrepancia que queda abierta
+## Tracker — estado verificado 2026-12-14
 
-- App archivada: `tracker/index.html` (el progreso se guarda localmente).
-- Fuente: `tracker/DrakyTracker-v14.jsx`.
-- **Verificación del 2026-12-14:** los tres snapshots versionados (`tracker/index.html`, `tracker/DrakyTracker-v14.jsx` y `tracker/DrakyTracker-v14-candidates.jsx`) contienen 162 tareas únicas, t1–t162. Ninguno contiene t184–t191; esas ocho tareas solo están en el delta y la documentación.
-- `tracker/index.html` conserva textos de contador codificados como «183 tareas» aunque el array de tareas contiene 162. Queda pendiente corregir el contador y decidir cómo integrar t184–t191.
-- Las copias del repo no contienen el progreso vivo guardado en `window.storage`/`localStorage` del navegador; no se puede deducir desde Git qué casillas ha marcado Adri.
+- App interactiva archivada: `tracker/index.html`; progreso local en el navegador mediante `localStorage`.
+- Fuente React archivada: `tracker/DrakyTracker-v14.jsx`; copia con candidatos: `tracker/DrakyTracker-v14-candidates.jsx`.
+- **Recuento corregido:** JSX original, JSX con candidatos e HTML contienen **183 tareas únicas** (12 fases numeradas / 16 bloques). La afirmación anterior de 162 tareas era errónea: contaba solo la secuencia base t1–t162 e ignoraba 21 identificadores con sufijos (por ejemplo `t15b`, `t36f`…`t36ab`).
+- Los tres snapshots no contienen `t184–t191`; esas 8 tareas siguen solo en `tracker/TRACKER_DELTA_t184-t191.md` y `FEATURE_MINECRAFT_BUILDS.md`. Total conceptual si se integran: 191, pero el tracker publicado aún muestra 183.
+- `tracker/index.html` muestra 183 tareas y tiene 16 casillas iniciales en `DEFAULT_DONE` (`t1–t13`, `t34`, `t52`, `t70`). Son valores iniciales cuando no hay datos locales; no prueban el progreso real guardado en el navegador de Claude ni en otra instancia.
+- GitHub no contiene el estado vivo de `localStorage`/ `window.storage`; no se puede deducir desde los snapshots qué casillas ya marcó Adri en Claude.
+- No se ha modificado la interfaz ni el almacenamiento del tracker durante esta actualización.
+
+## Tareas del tracker con evidencia para actualizar en Claude
+
+A partir de la documentación de este repositorio y las confirmaciones directas de Adri, estas tareas pueden marcarse como hechas si siguen pendientes en la instancia de Claude:
+
+| ID | Tarea | Evidencia y límite |
+|----|-------|-------------------|
+| `t15b` | Regla de personalidad: no validar por defecto | Está incorporada en `SOUL.md` y `MEMORY.md`. |
+| `t18` | `SOUL.md` de Draky creado en GitHub | El archivo canónico existe en el repo y `RESTORE.md` documenta su copia al runtime. |
+| `t19` | `MEMORY.md` creado | Existe el documento curado en el repo; no confundirlo con la memoria viva de Hermes. |
+| `t36` | Lovable conectado a Open WebUI backend real | Confirmado directamente por Adri en la conversación; no implica que Kokoro/Hermes ya estén integrados en Lovable. |
+| `t84` | Control básico del PC habilitado | La apertura de Konsole desde Hermes en KDE/Wayland está documentada como verificada. Las ampliaciones Brave/Steam/Dolphin/AppIDs aún no tienen pruebas individuales documentadas. |
+| `t85` | MCP servers conectados a Hermes | `lab-fs` se probó correctamente; `recovery_fs` aparece habilitado. Herramientas de filesystem limitadas a lectura. |
+| `t86` | Subagentes: hasta 3 simultáneos | Pruebas de 2 y 3 especialistas simultáneos auditadas y validadas en modo solo lectura (`AGENT_TEAM.md`). |
+| `t87` | Kokoro TTS instalado (voz personalizada de dragón) | Contenedor/API disponibles y voz `em_alex` generada, transferida y aprobada auditivamente por Adri. Se completa solo la capa VM. |
+
+No marcar todavía `t20` basándose únicamente en `memory/2026-10-02.md`: el repositorio tiene esa nota, pero `RESTORE.md` distingue la memoria documental de la memoria viva que Hermes utiliza en runtime. Tampoco marcar `t17`, `t21–t26`, `t70–t73`, `t82–t83` ni etapas de integración voz/web por deducción: falta evidencia directa suficiente o los requisitos del tracker no están completos.
 
 ## Mensaje para la siguiente IA
 
@@ -95,12 +114,12 @@ Detalle: `FEATURE_MINECRAFT_BUILDS.md` y `tracker/TRACKER_DELTA_t184-t191.md`.
 2. La web Lovable está conectada actualmente a Open WebUI; Kokoro y los agentes no están integrados en la web. No asumir detalles internos del repo Lovable ni de su backend.
 3. La siguiente acción es pedir/esperar autorización de Adri para auditar el repo privado `dracky` en **solo lectura**. No editar ni desplegarlo. Esta actualización solo modificó `ai-bridge`.
 4. No diseñar acceso remoto abriendo puertos de servicios internos. Revisar firewall, Docker, Tailscale/Funnel/Serve y limitar el puerto 8880; no exponerlo públicamente.
-5. No volver a comparar voces: Adri ya eligió `em_alex` procesada con el filtro 0.78/0.92. Tras instalar FFmpeg, el script generó dos WAV con `em_santa` y el SCP los transfirió correctamente. Después se ejecutó con `DRACKY_VOICE=em_alex` y se generó `dracky-20261214-175810-smaugish.wav` (294 KiB, 24 kHz mono PCM s16le, 6,26 s): generación oficial validada. Siguiente paso: transferir y escuchar este archivo exacto; luego revisar y cambiar el default del script de `em_santa` a `em_alex`. Pasar un solo archivo cada vez a `ffplay`.
+5. No volver a comparar voces: Adri eligió y aprobó auditivamente `em_alex` con el filtro 0.78/0.92. La muestra `dracky-20261214-175810-smaugish.wav` ya se transfirió y escuchó. Siguiente paso: revisar el script y, con aprobación para ese cambio, alinear el default de `em_santa` a `em_alex`; no se ha modificado aún.
 6. Auditoría de espacio Kokoro completada: voces 37 MB (72 archivos), `em_alex.pt` 512 KB, modelos 335 MB e imagen Docker 4,87 GB. Mantener todos los archivos de voz por ahora; no ejecutar borrados ni `docker prune` para recuperar solo ~36,5 MB.
-7. Si se trabaja en el tracker, integrar t184–t191 en JSX e HTML y verificarlo; actualmente solo están en el delta y en los docs.
+7. Si se trabaja en el tracker, integrar t184–t191 en JSX e HTML y verificarlo. Los snapshots actuales contienen 183 tareas únicas; corregir cualquier documento que repita el recuento erróneo de 162.
 8. No tocar `~/.hermes/config.yaml`, permisos, infraestructura, red ni el repo privado `dracky` sin OK. No integrar voz automáticamente sin autorización de Adri.
 
-La implementación Minecraft, el cableado voz→chat y la integración web/móvil continúan pendientes. El pipeline WAV tras FFmpeg está probado con `em_santa` y la generación con la voz oficial `em_alex`; falta escuchar la última muestra y alinear el default del script.
+La implementación Minecraft, el cableado voz→chat y la integración web/móvil continúan pendientes. Kokoro t87 está completada en la capa VM y la voz `em_alex` ha sido aprobada auditivamente. Queda alinear el default del script (aún `em_santa`) tras revisar su contenido.
 
 
 ## Limpieza de pruebas WAV locales — 2026-12-14
