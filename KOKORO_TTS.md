@@ -1,7 +1,7 @@
 # Kokoro TTS — voz de Dracky
 
 **Última revisión:** 2026-12-14  
-**Estado:** motor/API y pipeline de generación WAV tras instalar FFmpeg comprobados. En la última ejecución el script generó dos WAV con su valor por defecto actual (`em_santa`) y ambos se transfirieron a CachyOS. La voz oficial elegida sigue siendo `em_alex` + filtro 0.78/0.92; queda alinear el valor por defecto del script y ejecutar el pipeline con esa voz. La integración con el chat sigue pendiente.  
+**Estado:** motor/API y generación WAV tras instalar FFmpeg comprobados con las dos voces en pruebas separadas. La ejecución más reciente usó explícitamente `DRACKY_VOICE=em_alex` y generó `dracky-20261214-175810-smaugish.wav` (294 KiB, 24 kHz mono PCM s16le, 6,26 s). La selección oficial `em_alex` + filtro 0.78/0.92 queda validada a nivel de generación; falta transferir/reproducir esta nueva muestra y alinear el valor por defecto del script (sigue siendo `em_santa`). La integración con el chat sigue pendiente.  
 **Ámbito:** VM Ubuntu Dracky (usuario adri). Este documento registra pruebas reales; no implica integración automática con Hermes u Open WebUI.
 
 ## 1. Estado confirmado
@@ -84,16 +84,16 @@ No se han cambiado reglas de red en esta actualización documental.
 
 ## 7. Siguiente paso exacto
 
-El pipeline posterior a FFmpeg ya se ejecutó y los WAV se transfirieron. El siguiente paso es validar el mismo pipeline con la voz oficial elegida y, después, alinear el valor por defecto del script:
+El pipeline posterior a FFmpeg ya se ejecutó y los WAV se transfirieron. También se generó correctamente un WAV con la voz oficial `em_alex`. El siguiente paso es transferir y escuchar **ese archivo concreto** desde CachyOS. Después, alinear el valor por defecto del script (ahora sigue siendo `em_santa`) con la elección oficial, previa revisión del script.
 
-En la **VM Ubuntu**:
+En **CachyOS**, ejecutar:
 
 ~~~bash
-command -v ffmpeg
-command -v dracky-tts.sh
-DRACKY_VOICE=em_alex dracky-tts.sh "Adri, el laboratorio responde. Esta es una nueva prueba de la voz de Dracky."
-ls -lh ~/dracky-lab/tts/
+scp 'adri@100.66.109.25:~/dracky-lab/tts/dracky-20261214-175810-smaugish.wav' ~/
+ffplay -nodisp -autoexit ~/dracky-20261214-175810-smaugish.wav
 ~~~
+
+No pasar un comodín que incluya varios WAV a `ffplay`; reproducir un único nombre exacto por ejecución.
 
 En **CachyOS**, copiar con el comodín remoto entrecomillado:
 
@@ -107,7 +107,7 @@ Para reproducir, pasar **un único archivo** a `ffplay`, por ejemplo:
 ffplay -nodisp -autoexit ~/NOMBRE-EXACTO-smaugish.wav
 ~~~
 
-No hace falta volver a comparar voces: `em_alex` + filtro 0.78/0.92 ya es la elección de Adri.
+No hace falta volver a comparar voces: `em_alex` + filtro 0.78/0.92 ya es la elección de Adri. La generación de prueba con `em_alex` ya está confirmada; queda escuchar el archivo `dracky-20261214-175810-smaugish.wav`.
 
 ## 8. No hacer todavía
 
