@@ -1,7 +1,7 @@
 # Speaches en Docker — Dracky STT
 
 **Fecha:** 2026-12-14  
-**Estado:** imagen CPU oficial descargada; contenedor `dracky-speaches` arrancado y `healthy`; `/health` autenticado responde HTTP 200. Descarga del modelo e inferencia aún pendientes.
+**Estado:** imagen CPU oficial descargada; `dracky-speaches` está `healthy`; `/health` autenticado responde HTTP 200; el registro autenticado confirma `Systran/faster-whisper-large-v3` con español. Descarga del modelo gestionada por Speaches e inferencia aún pendientes.
 
 ## Objetivo
 
@@ -126,7 +126,7 @@ Consumo observado antes de cargar el modelo: `dracky-speaches` 117.5 MiB / lími
 - `/health` autenticado responde HTTP 200; sin autenticación responde HTTP 403. La API permanece protegida.
 - El puerto sigue publicado solo en `127.0.0.1:8787->8000/tcp`.
 - Los 12 contenedores preexistentes siguieron ejecutándose; no se modificaron.
-- Próximo paso: consultar el registro de modelos por API autenticada, medir RAM/disco y descargar `Systran/faster-whisper-large-v3` mediante el endpoint de gestión de modelos de Speaches.
+- Siguiente paso pendiente tras esta comprobación: descargar `Systran/faster-whisper-large-v3` mediante `POST /v1/models/{id}`. El registro y la línea base de recursos ya se comprobaron el 2026-12-14; ver la sección ‘Verificación del registro y pre-descarga’.
 ## Preparación paso a paso (VM Ubuntu)
 
 ### 1. Comprobaciones antes de escribir
@@ -286,6 +286,19 @@ Esto detiene solo Speaches, no usa down, no toca volúmenes y no modifica los ot
 - El contenedor Open WebUI actual usa la red legacy bridge; Speaches tendrá su propia red Compose. No asumir DNS entre redes ni configurar http://speaches hasta preparar esa conectividad.
 - No cambiar/recrear Open WebUI ahora. Documentar primero cómo se inició y guardar una copia segura de su configuración antes de integrar.
 - Después evaluar API central Dracky y Hermes. Web y móvil no deben llamar directamente al puerto interno de Speaches.
+
+## Verificación del registro y pre-descarga — 2026-12-14
+
+Adri consultó el registro de Speaches desde la VM con autenticación Bearer. La respuesta de `GET /v1/registry?task=automatic-speech-recognition` incluye exactamente `Systran/faster-whisper-large-v3`; el objeto del modelo declara `es` entre los idiomas admitidos. El ID coincide con el elegido para Dracky.
+
+Línea base inmediatamente antes de descargar el modelo:
+- `free -h`: RAM total 9,0 GiB; usada 3,3 GiB; libre 285 MiB; buff/cache 5,7 GiB; **disponible 5,7 GiB**. Swap total 4,0 GiB; usada 1,5 GiB; libre 2,5 GiB.
+- `df -h ~/dracky-lab`: volumen raíz 84 GB; usados 45 GB; **36 GB disponibles** (56%).
+- `docker stats --no-stream dracky-speaches`: 132,6 MiB / límite 5 GiB, CPU 0,15%, 6 PIDs.
+
+La consulta fue de solo lectura y no descargó el modelo. Documentación oficial: `POST /v1/models/{model_id}` inicia la descarga; el modelo descargado debe aparecer en `GET /v1/models`. Siguiente operación prevista: POST autenticado a `/v1/models/Systran/faster-whisper-large-v3`, manteniendo el secreto fuera de los argumentos de proceso. La descarga añadirá aproximadamente 3 GB a `hf-hub-cache`; la copia manual existente en `~/dracky-lab/whisper/models/large-v3/` se conserva, sin borrar ni enlazarla manualmente.
+
+**No se ha ejecutado todavía el POST de descarga, no se ha cargado el modelo y no existe aún una transcripción de prueba.** Mantener los límites actuales y medir memoria/disco tras la descarga y especialmente durante la primera inferencia. No integrar Open WebUI, Hermes, web o móvil en esta fase.
 
 ## Referencias
 
