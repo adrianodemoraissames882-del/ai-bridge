@@ -1,3 +1,4 @@
+2026-12-14 | ChatGPT (OpenAI) | Adri eliminó con rm -f en CachyOS los dos WAV antiguos con em_santa; verificación confirmó que permanecen la prueba nueva em_alex y la referencia oficial. Sin cambios en snapshots/Btrfs/Snapper; se documenta que rm no garantiza borrado forense.
 # LOG — ai-bridge
 
 ```
