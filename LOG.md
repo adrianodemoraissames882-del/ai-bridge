@@ -1,6 +1,7 @@
 # LOG — ai-bridge
 
 ```
+2026-12-14 | ChatGPT (OpenAI) | Validado el pipeline Kokoro tras instalar FFmpeg: dos WAV generados con `em_santa` y transferidos por SCP; `ffplay` falló solo porque el comodín pasó dos entradas. La voz oficial sigue siendo `em_alex`; falta validar el script con esa voz y alinear su default.
 2026-12-14 | ChatGPT (OpenAI) | Documentada arquitectura común VM→API→Lovable/PWA Android; Kokoro y Hermes/agentes reutilizables desde interfaces; plan, seguridad, etapas y autorización read-only pendientes para repo privado.
 2026-12-14 | ChatGPT (OpenAI) | Auditoría tracker: los tres snapshots contienen 162 tareas (t1–t162), no 183; t184–t191 siguen solo en el delta y el contador de index.html está desactualizado.
 2026-12-14 | ChatGPT (OpenAI) | Adri confirma voz definitiva `em_alex` + filtro 0.78/0.92; corregido STATUS/KOKORO: comparación cerrada, validación del script y flujo de voz siguen pendientes.
