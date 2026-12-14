@@ -91,6 +91,38 @@ Detalle: `FEATURE_MINECRAFT_BUILDS.md` y `tracker/TRACKER_DELTA_t184-t191.md`.
 - GitHub no contiene el estado vivo de `localStorage`/ `window.storage`; no se puede deducir desde los snapshots qué casillas ya marcó Adri en Claude.
 - No se ha modificado la interfaz ni el almacenamiento del tracker durante esta actualización.
 
+### Tracker original de Adri — fuente de verdad para las casillas de Claude (TXT recibido 2026-12-14)
+
+Este archivo original es una versión consolidada en texto, distinta de los snapshots interactivos JSX/HTML archivados en `tracker/`. El original incluye también las ocho tareas adicionales de análisis de mods y guías de construcción en la Fase 8. Los snapshots del repositorio siguen teniendo 183 tareas; el original consolidado contiene 191 (183 + 8). **Para decidir qué casillas marcar en la instancia de Claude que usa este original, prevalecen las marcas ✓ del TXT de Adri.** El TXT no asigna IDs; no usar automáticamente IDs como `t15b` o `t87` para referirse a sus filas.
+
+Recuento del original, siguiendo los contadores de fase y sus marcas:
+
+| Fase | Completadas | Total | Pendientes |
+|------|------------:|------:|-----------:|
+| 1 — Base VM | 16 | 16 | 0 |
+| 1B — Hermes Agent + Personalidad | 10 | 11 | 1 |
+| 2 — Lovable Frontend + SEO | 29 | 30 | 1 |
+| 2B — Diseño Premium y UX | 11 | 11 | 0 |
+| 2C — Diseño 3D + Logo | 7 | 7 | 0 |
+| 2D — Seguridad Web | 9 | 9 | 0 |
+| 3 — Memoria Persistente | 9 | 10 | 1 |
+| 4 — Infraestructura y Monitorización | 8 | 8 | 0 |
+| 5 — Agente e Investigación | 5 | 5 | 0 |
+| 6 — Voz, Visión, Imágenes y Antivirus | 1 | 14 | 13 |
+| 7 — Integraciones personales y Gaming | 0 | 5 | 5 |
+| 8 — Servidores Minecraft + Crossplay | 0 | 16 | 16 |
+| 9 — VPS 24/7 + Dokploy + Anti-DDoS | 0 | 17 | 17 |
+| 10 — Preparación para el mercado | 0 | 14 | 14 |
+| 11 — Independización del stack | 0 | 8 | 8 |
+| 12 — Personalización del sistema | 0 | 10 | 10 |
+| **Total** | **105** | **191** | **86** |
+
+Tareas sin marca ✓ que el original deja pendientes en las primeras fases: conexión de WhatsApp con Hermes (Fase 1B), ocultar el badge “Edit with Lovable” en producción (Fase 2), y descargar Qwen2.5:14b (Fase 3). En la Fase 6, Kokoro TTS ya está marcado; las otras 13 tareas siguen sin marca, empezando por Whisper large-v3. Las fases 7–12 están completamente pendientes según el original.
+
+**Instrucción de reconciliación:** conservar como completadas todas las tareas que ya aparecen marcadas en el TXT, incluidas las que puedan parecer antiguas o sospechosas: Adri aclara que esas tareas se realizaron anteriormente. No reabrirlas ni desmarcarlas por el mero hecho de que no se hayan repetido en esta sesión. El hito “Kokoro TTS instalado” ya estaba marcado; la escucha aprobada de `em_alex` aporta evidencia adicional y queda detallada en `KOKORO_TTS.md`, pero no requiere añadir otra casilla al original.
+
+La versión interactiva archivada de 183 tareas y el delta de ocho elementos siguen conservados; no se modificó el código ni el almacenamiento local del tracker.
+
 ## Tareas del tracker con evidencia para actualizar en Claude
 
 A partir de la documentación de este repositorio y las confirmaciones directas de Adri, estas tareas pueden marcarse como hechas si siguen pendientes en la instancia de Claude:
