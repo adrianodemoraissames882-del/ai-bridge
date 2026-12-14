@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-14
-- **Qué:** Adri confirma que ya escuchó y eligió como voz definitiva la muestra `dracky-smaugish-078.wav` (base `em_alex`, filtro 0.78/0.92). Se corrige el estado documental: no queda pendiente comparar voces. Sí queda por validar la ejecución del script tras instalar FFmpeg y preparar la integración de voz en chat. También se mantiene la discrepancia t184–t191: el delta está documentado, pero esos IDs no están integrados en los snapshots actuales del tracker.
+- **Qué:** Adri confirma que ya escuchó y eligió como voz definitiva la muestra `dracky-smaugish-078.wav` (base `em_alex`, filtro 0.78/0.92). Se corrige el estado documental: no queda pendiente comparar voces. Sí queda por validar la ejecución del script tras instalar FFmpeg y preparar la integración de voz en chat. También se auditó el tracker: los tres snapshots (`index.html`, `DrakyTracker-v14.jsx` y `DrakyTracker-v14-candidates.jsx`) contienen 162 tareas (t1–t162), no 183; ninguno incluye t184–t191. `index.html` conserva dos textos de contador codificados como 183, por lo que muestra un total incorrecto.
 
 ## Decisiones de Adri — 2026-12-09
 
@@ -66,8 +66,9 @@ Detalle: `FEATURE_MINECRAFT_BUILDS.md` y `tracker/TRACKER_DELTA_t184-t191.md`.
 
 - App archivada: `tracker/index.html` (el progreso se guarda localmente).
 - Fuente: `tracker/DrakyTracker-v14.jsx`.
-- **Verificación del 2026-12-14:** ni el JSX ni el HTML actuales contienen los IDs t184–t191. Esas tareas están en el delta y en la documentación, pero todavía deben integrarse realmente en ambos archivos. No afirmar lo contrario.
-- Las copias del repo no contienen el progreso vivo que pudiera estar guardado en el navegador o en otro artefacto.
+- **Verificación del 2026-12-14:** los tres snapshots versionados (`tracker/index.html`, `tracker/DrakyTracker-v14.jsx` y `tracker/DrakyTracker-v14-candidates.jsx`) contienen 162 tareas únicas, t1–t162. Ninguno contiene t184–t191; esas ocho tareas solo están en el delta y la documentación.
+- `tracker/index.html` conserva textos de contador codificados como «183 tareas» aunque el array de tareas contiene 162. Queda pendiente corregir el contador y decidir cómo integrar t184–t191.
+- Las copias del repo no contienen el progreso vivo guardado en `window.storage`/`localStorage` del navegador; no se puede deducir desde Git qué casillas ha marcado Adri.
 
 ## Mensaje para la siguiente IA
 
