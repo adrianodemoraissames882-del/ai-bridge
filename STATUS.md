@@ -64,6 +64,29 @@ Detalle y comandos de continuidad: `KOKORO_TTS.md`.
 
 **No se ha instalado Whisper large-v3, LLaVA, ComfyUI/SDXL, CogVideoX, TripoSR ni las APIs antivirus en esta actualización.** Tampoco se ha cableado Kokoro al chat.
 
+## Fase 6 — Whisper STT: diagnóstico previo (2026-12-14)
+
+Diagnóstico solo de lectura, realizado en CachyOS y en la VM Ubuntu:
+
+| Dato | CachyOS (host) | VM Dracky |
+|---|---|---|
+| GPU | RTX 3050 OEM 8 GB; driver NVIDIA 620.73.04; `nvidia-smi` informa CUDA UMD 13.5 | No detecta `nvidia-smi` |
+| RAM | 14 GiB total; 2,2 GiB disponibles en la captura | 9,0 GiB asignados; 5,1 GiB disponibles dentro del invitado |
+| CPU | Ryzen 5 5600G (inventario; no se volvió a medir aquí) | 4 vCPU |
+| Disco | `/home` 212 GiB, 162 GiB usados, 49 GiB libres | raíz 84 GiB, 38 GiB usados, 42 GiB libres |
+| Python | 3.14.10 | No comprobado para esta etapa |
+| CUDA runtime/toolkit | `nvcc` no disponible; la consulta `ldconfig` no encontró cuBLAS/cuDNN; no aparecen paquetes CUDA/cuDNN instalados (solo paquetes de controlador NVIDIA) | No aplicable porque no ve la GPU |
+
+En el host, `VirtualBoxVM` consumía aproximadamente 8,6 GiB RSS; la VM explica la mayor parte de la presión de RAM observada. En el invitado había 4 vCPU y 5,1 GiB disponibles; GPU no visible. Los contenedores de Dracky estaban activos y no se detuvieron.
+
+**Decisión técnica provisional:** ejecutar Whisper en CachyOS usando la RTX 3050, y mantener la VM como backend/orquestador. No instalar Whisper large-v3 en CPU dentro de la VM sin probar primero los límites de memoria. No hace falta instalar el CUDA Toolkit completo solo para el runtime: la documentación actual de faster-whisper indica cuBLAS CUDA 12 + cuDNN 9 para CUDA 12 y ofrece como alternativa instalar estas bibliotecas con paquetes Python dentro de un entorno aislado. Evitar por ahora el paquete Arch `cuda` completo (el paquete consultado figura con 6,0 GiB instalados).
+
+Python 3.14 no es por sí solo un bloqueo: CTranslate2 añadió soporte para Python 3.14 en 4.6.1 y PyPI publica wheels cp314; aun así, se debe probar en un venv dedicado y no modificar el Python del sistema.
+
+**Pendiente:** crear entorno virtual aislado en CachyOS, instalar `faster-whisper` junto a las bibliotecas CUDA 12/cuDNN 9 documentadas por el proyecto, cargar `large-v3` con `compute_type=int8_float16`, verificar que CTranslate2 detecta CUDA y transcribir una muestra española. Para la prueba de inferencia, cerrar la VM de forma ordenada o liberar RAM de forma controlada; no matar el proceso VirtualBox ni detener contenedores a la fuerza. Más adelante, exponer un endpoint privado accesible por Tailscale; no publicar un puerto de Whisper a Internet.
+
+**Estado del tracker original:** “Whisper large-v3 instalado (reconocimiento de voz)” sigue pendiente hasta que el modelo se instale y se valide una transcripción real. No modificar las casillas del tracker en esta fase.
+
 ## Fase 8 — Minecraft (ampliación 2026-12-09)
 
 Además de t106–t113 (servers + crossplay), se documentaron estas tareas nuevas:
