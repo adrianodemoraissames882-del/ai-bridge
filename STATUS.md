@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-14
-- **Qué:** Documentada la arquitectura común VM→API→Lovable/PWA Android y, además, validado el pipeline TTS después de instalar FFmpeg: dos WAV generados por `dracky-tts.sh` con el valor por defecto actual `em_santa` y transferidos con SCP a CachyOS. El intento de `ffplay` pasó dos archivos a la vez por el comodín y por eso falló; no es un fallo de generación. La voz oficial elegida sigue siendo `em_alex` + filtro 0.78/0.92, pendiente de ejecutar explícitamente el script con esa voz y alinear su valor por defecto. Solo se actualizó `ai-bridge`; no se tocó el script, la VM, la red ni el repo privado `dracky`.
+- **Qué:** Documentada la arquitectura común VM→API→Lovable/PWA Android y, además, validado el pipeline TTS después de instalar FFmpeg: dos WAV generados por `dracky-tts.sh` con el valor por defecto actual `em_santa` y transferidos con SCP a CachyOS. El intento anterior de `ffplay` pasó dos archivos a la vez por el comodín y por eso falló; no era un fallo de generación. Después, Adri ejecutó `DRACKY_VOICE=em_alex dracky-tts.sh ...`: el script confirmó `em_alex` y creó `dracky-20261214-175810-smaugish.wav` (294 KiB; 24 kHz, mono, PCM s16le; 6,26 s). La generación con la voz oficial ya está validada; queda transferir y escuchar ese archivo concreto y alinear el valor por defecto del script (todavía `em_santa`). Solo se actualizó `ai-bridge`; no se tocó el script, la VM, la red ni el repo privado `dracky`.
 
 ## Decisiones de Adri — 2026-12-14
 
@@ -40,7 +40,7 @@ Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de acep
 | Decisión | Estado |
 |----------|--------|
 | Equipo de 4 (Orquestador + Documentación + Programación + Investigación) | ✅ Oficial; operación inicial **solo lectura** |
-| t87 — Kokoro TTS | 🟡 Motor Docker y API disponibles; pipeline del script tras instalar FFmpeg ya genera WAV y SCP los transfiere. Las dos ejecuciones recientes usaron `em_santa` (valor por defecto actual); falta ejecutar con la voz oficial `em_alex`, alinear el default y completar el flujo de respuesta de Dracky |
+| t87 — Kokoro TTS | 🟡 Motor Docker y API disponibles; FFmpeg genera WAV y SCP ya transfirió los archivos de prueba. También está validada la generación con la voz oficial `em_alex` (`dracky-20261214-175810-smaugish.wav`, 294 KiB, 6,26 s); falta transferir/escuchar esta muestra concreta, alinear el default del script (aún `em_santa`) y completar el flujo de respuesta de Dracky |
 | Voz base oficial | ✅ Elegida por Adri: `em_alex` procesada con `asetrate=24000*0.78,aresample=24000,atempo=0.92` (`dracky-smaugish-078.wav`) |
 | Respuesta automática por voz en chat | ⬜ Pendiente; no integrado con Hermes/Open WebUI/web |
 | No tocar repo privado `dracky` (Lovable) | ✅ Sigue vigente |
@@ -54,8 +54,8 @@ Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de acep
 | MP3 de prueba con `em_santa` | ✅ Generado (38.060 bytes); no consta escuchado |
 | Script `~/bin/dracky-tts.sh` | ✅ Creado y ejecutado tras instalar FFmpeg; generó dos WAV además de los MP3 crudos. El valor por defecto actual es `em_santa` |
 | FFmpeg en VM | ✅ Instalado; dos conversiones MP3→WAV completadas el 2026-12-14 |
-| WAV Smaugish | ✅ Generados `dracky-20261214-174924-smaugish.wav` y `dracky-20261214-174956-smaugish.wav`; SCP los transfirió a CachyOS. `ffplay` falló al recibir dos archivos por el comodín, no por un error confirmado de los WAV |
-| Voz oficial definitiva | ✅ Seleccionada por Adri: `em_alex` + filtro 0.78/0.92. Las dos ejecuciones recién validadas usaron `em_santa`; falta correr el pipeline con `DRACKY_VOICE=em_alex` |
+| WAV Smaugish | ✅ Generados `dracky-20261214-174924-smaugish.wav` y `dracky-20261214-174956-smaugish.wav` con `em_santa` y transferidos a CachyOS. Generado también `dracky-20261214-175810-smaugish.wav` con `em_alex` (294 KiB, 6,26 s); falta transferir y escuchar esta muestra concreta. `ffplay` debe recibir un único archivo por ejecución |
+| Voz oficial definitiva | ✅ Seleccionada por Adri: `em_alex` + filtro 0.78/0.92. Generación con `DRACKY_VOICE=em_alex` validada el 2026-12-14; falta escuchar la nueva muestra y cambiar el default del script, que sigue en `em_santa` |
 | Integración automática con Hermes/Open WebUI/web/HUD | ⬜ Pendiente |
 
 Detalle y comandos de continuidad: `KOKORO_TTS.md`.
@@ -93,8 +93,8 @@ Detalle: `FEATURE_MINECRAFT_BUILDS.md` y `tracker/TRACKER_DELTA_t184-t191.md`.
 2. La web Lovable está conectada actualmente a Open WebUI; Kokoro y los agentes no están integrados en la web. No asumir detalles internos del repo Lovable ni de su backend.
 3. La siguiente acción es pedir/esperar autorización de Adri para auditar el repo privado `dracky` en **solo lectura**. No editar ni desplegarlo. Esta actualización solo modificó `ai-bridge`.
 4. No diseñar acceso remoto abriendo puertos de servicios internos. Revisar firewall, Docker, Tailscale/Funnel/Serve y limitar el puerto 8880; no exponerlo públicamente.
-5. No volver a comparar voces: Adri ya eligió `em_alex` procesada con el filtro 0.78/0.92. Tras instalar FFmpeg, el script generó dos WAV con `em_santa` y el SCP los transfirió correctamente. El intento de `ffplay` usó un comodín que expandió dos archivos; reproducir un único nombre por vez. Siguiente trabajo TTS: ejecutar con `DRACKY_VOICE=em_alex`, alinear el valor por defecto del script con esa elección y conservar la muestra de referencia.
+5. No volver a comparar voces: Adri ya eligió `em_alex` procesada con el filtro 0.78/0.92. Tras instalar FFmpeg, el script generó dos WAV con `em_santa` y el SCP los transfirió correctamente. Después se ejecutó con `DRACKY_VOICE=em_alex` y se generó `dracky-20261214-175810-smaugish.wav` (294 KiB, 24 kHz mono PCM s16le, 6,26 s): generación oficial validada. Siguiente paso: transferir y escuchar este archivo exacto; luego revisar y cambiar el default del script de `em_santa` a `em_alex`. Pasar un solo archivo cada vez a `ffplay`.
 6. Si se trabaja en el tracker, integrar t184–t191 en JSX e HTML y verificarlo; actualmente solo están en el delta y en los docs.
 7. No tocar `~/.hermes/config.yaml`, permisos, infraestructura, red ni el repo privado `dracky` sin OK. No integrar voz automáticamente sin autorización de Adri.
 
-La implementación Minecraft, el cableado voz→chat y la integración web/móvil continúan pendientes. El pipeline WAV tras FFmpeg está probado con `em_santa`; aún falta validarlo con la voz oficial `em_alex`.
+La implementación Minecraft, el cableado voz→chat y la integración web/móvil continúan pendientes. El pipeline WAV tras FFmpeg está probado con `em_santa` y la generación con la voz oficial `em_alex`; falta escuchar la última muestra y alinear el default del script.
