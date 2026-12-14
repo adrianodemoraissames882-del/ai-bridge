@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-14
-- **Qué:** Speaches ya está `healthy`. El primer `/health` sin credenciales devolvió 403; con Bearer y `SPEACHES_API_KEY` devuelve 200. Se corrigió el healthcheck con `CMD-SHELL`, `printf` y `curl --config -` leyendo `$API_KEY` desde el entorno del contenedor, sin quitar la autenticación ni hardcodear el secreto. Adri recreó únicamente `dracky-speaches` y esperó 35 segundos: `docker compose ps` mostró `Up 35 seconds (healthy)`; `docker inspect` dio `Estado=running | Salud=healthy`, y los dos últimos checks tuvieron código 0. Puerto sigue `127.0.0.1:8787->8000/tcp`. Consumo anterior a este ajuste: 117.5 MiB / 5 GiB, CPU 3.04%, 6 PIDs; 12 contenedores existentes seguían activos. Modelo vía API e inferencia siguen pendientes. Actualizados SPEACHES_DOCKER.md, WHISPER_STT.md, STATUS.md y LOG.md.
+- **Qué:** Speaches se mantiene `healthy` en `127.0.0.1:8787`. En `/v1/registry?task=automatic-speech-recognition`, la API autenticada devuelve `Systran/faster-whisper-large-v3` y sus idiomas incluyen español (`es`). Línea base pre-descarga: VM 5,7 GiB RAM disponible, 1,5 GiB swap usada y 36 GB libres; `dracky-speaches` 132,6 MiB / 5 GiB, 0,15% CPU, 6 PIDs. No se ha ejecutado el POST ni cargado el modelo. Descarga gestionada por Speaches y transcripción real siguen pendientes. Actualizados SPEACHES_DOCKER.md, WHISPER_STT.md, STATUS.md y LOG.md.
 ## Decisiones de Adri — 2026-12-14
 
 | Decisión / dirección | Estado |
@@ -62,7 +62,7 @@ Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de acep
 
 Detalle y comandos de continuidad: `KOKORO_TTS.md`.
 
-**Whisper large-v3 ya se descargó en la VM y se validaron las dependencias en un venv de prueba; Speaches en Docker y la transcripción real siguen pendientes.** LLaVA, ComfyUI/SDXL, CogVideoX, TripoSR y las APIs antivirus no se instalaron. Tampoco se ha cableado Kokoro al chat.
+**Whisper large-v3 ya tiene una copia manual en la VM y las dependencias del venv de prueba están validadas; Speaches en Docker está desplegado y `healthy`, y su registro confirma el modelo large-v3 con español. Falta descargar el modelo en la caché gestionada por Speaches y validar una transcripción real.** LLaVA, ComfyUI/SDXL, CogVideoX, TripoSR y las APIs antivirus no se instalaron. Tampoco se ha cableado Kokoro al chat.
 
 ## Fase 6 — Whisper STT: Speaches en Docker (actualización 2026-12-14)
 
@@ -84,10 +84,11 @@ Detalle y comandos de continuidad: `KOKORO_TTS.md`.
 | Contenedor Speaches Docker | ✅ `dracky-speaches` running + healthy; healthcheck autenticado con dos checks código 0 |
 | API /health | ✅ HTTP 200 con Bearer API key; 403 sin credenciales |
 | Healthcheck Docker | ✅ Autenticado; `healthy`; dos últimos checks código 0 |
-| Modelo / transcripción española | ⬜ Pendiente |
+| Registro de modelos | ✅ La API autenticada lista `Systran/faster-whisper-large-v3` e incluye `es` entre los idiomas |
+| Descarga del modelo en caché Speaches / transcripción española | ⬜ Pendiente |
 | Integración Open WebUI / Hermes / web / móvil | ⬜ Pendiente, posterior a la validación |
 
-Última medición antes de cargar el modelo: 6,0 GiB de RAM disponible, 41 GB libres de disco y 3,0 GiB usados de swap (medición puntual: free -h informó 1,0 GiB usada y 3,0 GiB libre de 4 GiB). El consumo varía con la carga; medir mientras se pruebe large-v3.
+Línea base inmediatamente antes de descargar el modelo (2026-12-14): `free -h` informó 9,0 GiB RAM total, 3,3 GiB usados, 5,7 GiB disponibles; swap 4,0 GiB total / 1,5 GiB usada / 2,5 GiB libre. `df -h ~/dracky-lab` mostró 84 GB total, 45 GB usados y 36 GB libres. `docker stats --no-stream dracky-speaches`: 132,6 MiB / 5 GiB, 0,15% CPU, 6 PIDs. Estos valores son una captura puntual; volver a medir después de descargar y durante la inferencia.
 
 ### Despliegue decidido
 
