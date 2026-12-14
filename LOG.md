@@ -1,6 +1,7 @@
 # LOG — ai-bridge
 
 ```
+2026-12-14 | ChatGPT (OpenAI) | Auditoría de almacenamiento Kokoro: 72 voces ocupan 37 MB, `em_alex.pt` 512 KB, modelos 335 MB e imagen Docker 4,87 GB; se decide conservar todas las voces porque retirar 71 recuperaría solo ~36,5 MB.
 2026-12-14 | ChatGPT (OpenAI) | Generación Kokoro con la voz oficial `em_alex` validada: `dracky-20261214-175810-smaugish.wav` (294 KiB, 24 kHz mono PCM s16le, 6,26 s). Pendiente transferir/escuchar esa muestra y alinear default del script, aún `em_santa`.
 2026-12-14 | ChatGPT (OpenAI) | Validado el pipeline Kokoro tras instalar FFmpeg: dos WAV generados con `em_santa` y transferidos por SCP; `ffplay` falló solo porque el comodín pasó dos entradas. La voz oficial sigue siendo `em_alex`; falta validar el script con esa voz y alinear su default.
 2026-12-14 | ChatGPT (OpenAI) | Documentada arquitectura común VM→API→Lovable/PWA Android; Kokoro y Hermes/agentes reutilizables desde interfaces; plan, seguridad, etapas y autorización read-only pendientes para repo privado.
