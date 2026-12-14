@@ -1,7 +1,7 @@
 # Speaches en Docker — Dracky STT
 
 **Fecha:** 2026-12-14  
-**Estado:** imagen CPU oficial descargada; contenedor `dracky-speaches` creado y arrancado; primer estado observado `health: starting`. Healthcheck, API, descarga de modelo e inferencia aún pendientes.
+**Estado:** imagen CPU oficial descargada; contenedor `dracky-speaches` arrancado y `healthy`; `/health` autenticado responde HTTP 200. Descarga del modelo e inferencia aún pendientes.
 
 ## Objetivo
 
@@ -114,8 +114,19 @@ Adri probó la misma ruta pasando `Authorization: Bearer` con `SPEACHES_API_KEY`
 
 Consumo observado antes de cargar el modelo: `dracky-speaches` 117.5 MiB / límite 5 GiB, CPU 3.04%, 6 PIDs. RAM disponible en la VM 5.8 GiB; swap usada 1.5 GiB. Los 12 contenedores preexistentes seguían activos.
 
-**Corrección pendiente en la VM:** sustituir el healthcheck por el bloque autenticado mostrado en «Compose previsto». El test usa `CMD-SHELL`, `printf` y `curl --config -`: la variable `API_KEY` se lee desde el entorno interno del contenedor y el encabezado se pasa por stdin, sin dejar el secreto literal en `compose.yaml` ni en argumentos de `curl`. Después recrear solo `dracky-speaches` con `docker compose up -d` desde este proyecto y verificar `healthy`. No desactivar la autenticación.
+**Corrección aplicada y validada:** el healthcheck usa `CMD-SHELL`, `printf` y `curl --config -`. La variable `API_KEY` se lee desde el entorno del contenedor y el encabezado se pasa por stdin, sin escribir el secreto literal en `compose.yaml` ni en argumentos de `curl`. Adri ejecutó `docker compose up -d --force-recreate speaches`; tras 35 segundos, `docker compose ps` mostró `healthy` y `docker inspect` devolvió `Estado=running | Salud=healthy`; los dos últimos checks registraron código `0`. No se desactivó la autenticación.
 
+## Estado final del healthcheck — 2026-12-14
+
+- El `healthcheck` actual de `compose.yaml` envía el encabezado Bearer sin hardcodear la clave: `CMD-SHELL` + `printf` + `curl --config -`, expandiendo `$API_KEY` desde el entorno del contenedor.
+- Compose se validó con `docker compose config --format json` y `docker compose config -q`.
+- Se recreó únicamente `dracky-speaches` mediante `docker compose up -d --force-recreate speaches`.
+- Tras esperar 35 segundos, `docker compose ps` mostró `Up 35 seconds (healthy)`.
+- `docker inspect` informó `Estado=running | Salud=healthy`; los dos últimos health checks finalizaron con código `0`.
+- `/health` autenticado responde HTTP 200; sin autenticación responde HTTP 403. La API permanece protegida.
+- El puerto sigue publicado solo en `127.0.0.1:8787->8000/tcp`.
+- Los 12 contenedores preexistentes siguieron ejecutándose; no se modificaron.
+- Próximo paso: consultar el registro de modelos por API autenticada, medir RAM/disco y descargar `Systran/faster-whisper-large-v3` mediante el endpoint de gestión de modelos de Speaches.
 ## Preparación paso a paso (VM Ubuntu)
 
 ### 1. Comprobaciones antes de escribir
@@ -210,7 +221,7 @@ curl --fail --silent \\
   http://127.0.0.1:8787/v1/registry?task=automatic-speech-recognition
 ~~~
 
-En la imagen probada, `/health` devuelve 403 sin credenciales y 200 con Bearer API key. El healthcheck Docker debe enviar esta clave desde `$API_KEY` del contenedor usando el bloque seguro de «Compose previsto». No desactivar `API_KEY` ni poner el secreto literal en `compose.yaml`. Revisar `docker compose logs --tail=120 speaches` y no descargar el modelo hasta que Docker muestre `healthy`.
+En la imagen probada, `/health` devuelve 403 sin credenciales y 200 con Bearer API key. El healthcheck autenticado documentado ya se aplicó y Docker muestra `healthy`. Mantener `API_KEY`; no poner el secreto literal en `compose.yaml`.
 
 ### 6. Descargar el modelo desde Speaches
 
