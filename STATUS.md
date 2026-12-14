@@ -101,3 +101,8 @@ Detalle: `FEATURE_MINECRAFT_BUILDS.md` y `tracker/TRACKER_DELTA_t184-t191.md`.
 8. No tocar `~/.hermes/config.yaml`, permisos, infraestructura, red ni el repo privado `dracky` sin OK. No integrar voz automáticamente sin autorización de Adri.
 
 La implementación Minecraft, el cableado voz→chat y la integración web/móvil continúan pendientes. El pipeline WAV tras FFmpeg está probado con `em_santa` y la generación con la voz oficial `em_alex`; falta escuchar la última muestra y alinear el default del script.
+
+
+## Limpieza de pruebas WAV locales — 2026-12-14
+
+Adri eliminó directamente desde CachyOS, sin papelera, los dos WAV antiguos con `em_santa` mediante `rm -f -- "$HOME/dracky-20261214-174924-smaugish.wav" "$HOME/dracky-20261214-174956-smaugish.wav"`. Verificación posterior: solo quedan `dracky-20261214-175810-smaugish.wav` (prueba nueva con `em_alex`) y `dracky-smaugish-078.wav` (referencia oficial). No se tocaron snapshots, Btrfs, Snapper, papelera ni backups. `rm` no garantiza borrado forense en SSD/Btrfs. Detalle en `KOKORO_TTS.md`.
