@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-14
-- **Qué:** Adri aprobó desplegar Speaches como API STT en Docker dentro de la VM Ubuntu, usando faster-whisper/Whisper large-v3 en CPU INT8 y manteniendo Kokoro independiente. En la VM se instaló un venv de prueba (faster-whisper 1.2.1, av 18.1.1, CTranslate2 4.9.3, ONNX Runtime 1.32.0), se validaron importaciones y disponibilidad de INT8 y se descargó large-v3 (2,9 GB) en ~/dracky-lab/whisper/models/large-v3. El modelo no se ha cargado ni transcrito; Speaches Docker aún no está desplegado. Actualizados WHISPER_STT.md y creado SPEACHES_DOCKER.md. No se modificaron contenedores existentes, redes, puertos, recursos de VM, Hermes ni repo privado dracky.
+- **Qué:** Speaches CPU: pull correcto (11/11 capas) de `ghcr.io/speaches-ai/speaches:latest-cpu`. Digest registrado: `ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8`; Image ID `21e3df06d842`; Docker mostró 3.04 GB de uso en disco y 852 MB de content size. Compose validado, puerto 8787 libre y limitado a loopback, healthcheck efectivo validado. La imagen todavía no se ha arrancado; no se ha creado el contenedor ni descargado el modelo mediante Speaches. No se modificaron los 12 contenedores existentes. Actualizados SPEACHES_DOCKER.md, WHISPER_STT.md, STATUS.md y LOG.md.
 
 ## Decisiones de Adri — 2026-12-14
 
@@ -81,7 +81,8 @@ Detalle y comandos de continuidad: `KOKORO_TTS.md`.
 | CTranslate2 / ONNX Runtime | 4.9.3 / 1.32.0 |
 | Importaciones y CPU INT8 | ✅ importaciones correctas; CTranslate2 reporta int8 entre los compute types CPU |
 | large-v3 manual | ✅ descargado en ~/dracky-lab/whisper/models/large-v3/, ocupa 2,9 GB; todavía no se ha cargado ni transcrito audio |
-| Speaches Docker | ⬜ Aún no desplegado |
+| Imagen Speaches CPU | ✅ Pull completado, 11/11 capas; digest `ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8`, Image ID `21e3df06d842`, 3.04 GB en disco / 852 MB content size según Docker |
+| Contenedor Speaches Docker | ⬜ Aún no creado ni arrancado |
 | API / transcripción española | ⬜ Pendiente |
 | Integración Open WebUI / Hermes / web / móvil | ⬜ Pendiente, posterior a la validación |
 
@@ -90,6 +91,7 @@ Detalle y comandos de continuidad: `KOKORO_TTS.md`.
 ### Despliegue decidido
 
 - Documento operativo: SPEACHES_DOCKER.md.
+- Imagen CPU descargada con `docker compose pull speaches`; digest registrado: `${digest}`. La imagen aún no está ejecutándose.
 - Imagen: ghcr.io/speaches-ai/speaches:latest-cpu.
 - Servicio independiente dracky-speaches, proyecto en ~/dracky-lab/speaches.
 - CPU only: WHISPER__INFERENCE_DEVICE=cpu, WHISPER__COMPUTE_TYPE=int8, dos hilos y un worker.
