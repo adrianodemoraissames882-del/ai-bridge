@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-14
-- **Qué:** Revisados los documentos y el tracker completo de `ai-bridge`; actualizada la documentación de TTS tras la escucha final de Adri. La muestra `dracky-20261214-175810-smaugish.wav`, generada con `em_alex`, fue transferida a CachyOS y reproducida con `ffplay`; Adri confirmó que le gusta. Se cierra la selección de voz: `em_alex` + filtro `asetrate=24000*0.78,aresample=24000,atempo=0.92`. `t87` queda completada en la capa VM. El default de `~/bin/dracky-tts.sh` sigue siendo `em_santa`; revisarlo y cambiarlo a `em_alex` queda pendiente, sin modificarlo en esta actualización. En CachyOS se eliminaron con `rm -f` los dos WAV antiguos con `em_santa`; se verificó que siguen la muestra `dracky-20261214-175810-smaugish.wav` y la referencia `dracky-smaugish-078.wav`. Se corrigió el recuento documental del tracker: 183 tareas únicas en snapshots JSX/HTML; `t184–t191` siguen fuera del tracker interactivo. Solo se actualizaron documentos de `ai-bridge`; no se tocó VM, Docker, script, red ni repo privado `dracky`.
+- **Qué:** Adri aprobó desplegar Speaches como API STT en Docker dentro de la VM Ubuntu, usando faster-whisper/Whisper large-v3 en CPU INT8 y manteniendo Kokoro independiente. En la VM se instaló un venv de prueba (faster-whisper 1.2.1, av 18.1.1, CTranslate2 4.9.3, ONNX Runtime 1.32.0), se validaron importaciones y disponibilidad de INT8 y se descargó large-v3 (2,9 GB) en ~/dracky-lab/whisper/models/large-v3. El modelo no se ha cargado ni transcrito; Speaches Docker aún no está desplegado. Actualizados WHISPER_STT.md y creado SPEACHES_DOCKER.md. No se modificaron contenedores existentes, redes, puertos, recursos de VM, Hermes ni repo privado dracky.
 
 ## Decisiones de Adri — 2026-12-14
 
@@ -42,6 +42,7 @@ Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de acep
 | Equipo de 4 (Orquestador + Documentación + Programación + Investigación) | ✅ Oficial; operación inicial **solo lectura** |
 | t87 — Kokoro TTS | ✅ Completada en capa VM: contenedor/API disponibles, WAV generado con `em_alex`, transferido a CachyOS y escuchado/aprobado por Adri. Pendiente alinear default del script (aún `em_santa`) e integrar la respuesta por voz en chat/API/web/móvil |
 | Voz base oficial | ✅ Elegida por Adri: `em_alex` procesada con `asetrate=24000*0.78,aresample=24000,atempo=0.92` (`dracky-smaugish-078.wav`) |
+| Whisper STT | 🟡 Speaches en Docker + large-v3 CPU INT8 aprobado; venv y modelo descargados en VM, despliegue y transcripción aún pendientes |
 | Paquetes de voces Kokoro | ✅ Auditoría: 72 archivos ocupan 37 MB; `em_alex.pt` pesa 512 KB. Se conservan las demás voces: borrarlas recuperaría solo ~36,5 MB y no compensa modificar la imagen |
 | Respuesta automática por voz en chat | ⬜ Pendiente; no integrado con Hermes/Open WebUI/web |
 | No tocar repo privado `dracky` (Lovable) | ✅ Sigue vigente |
@@ -62,38 +63,53 @@ Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de acep
 
 Detalle y comandos de continuidad: `KOKORO_TTS.md`.
 
-**No se ha instalado Whisper large-v3, LLaVA, ComfyUI/SDXL, CogVideoX, TripoSR ni las APIs antivirus en esta actualización.** Tampoco se ha cableado Kokoro al chat.
+**Whisper large-v3 ya se descargó en la VM y se validaron las dependencias en un venv de prueba; Speaches en Docker y la transcripción real siguen pendientes.** LLaVA, ComfyUI/SDXL, CogVideoX, TripoSR y las APIs antivirus no se instalaron. Tampoco se ha cableado Kokoro al chat.
 
-## Fase 6 — Whisper STT: diagnóstico previo (2026-12-14)
+## Fase 6 — Whisper STT: Speaches en Docker (actualización 2026-12-14)
 
-Diagnóstico solo de lectura, realizado en CachyOS y en la VM Ubuntu:
+**Decisión aprobada por Adri:** Speaches como servidor/API STT en Docker dentro de Ubuntu VM, con faster-whisper + Systran/faster-whisper-large-v3, CPU INT8. Kokoro sigue como servicio TTS independiente. CachyOS/RTX 3050 quedan fuera de Dracky.
 
-| Dato | CachyOS (host) | VM Dracky |
-|---|---|---|
-| GPU | RTX 3050 OEM 8 GB; driver NVIDIA 620.73.04; `nvidia-smi` informa CUDA UMD 13.5 | No detecta `nvidia-smi` |
-| RAM | 14 GiB total; 2,2 GiB disponibles en la captura | 9,0 GiB asignados; 5,1 GiB disponibles dentro del invitado |
-| CPU | Ryzen 5 5600G (inventario; no se volvió a medir aquí) | 4 vCPU |
-| Disco | `/home` 212 GiB, 162 GiB usados, 49 GiB libres | raíz 84 GiB, 38 GiB usados, 42 GiB libres |
-| Python | 3.14.10 | No comprobado para esta etapa |
-| CUDA runtime/toolkit | `nvcc` no disponible; la consulta `ldconfig` no encontró cuBLAS/cuDNN; no aparecen paquetes CUDA/cuDNN instalados (solo paquetes de controlador NVIDIA) | No aplicable porque no ve la GPU |
+| Elemento | Estado real |
+|---|---|
+| Ubuntu VM | Ubuntu 26.04.1 LTS x86_64, kernel 7.0.0-48-generic, 4 vCPU, 9 GiB RAM y 4 GiB swap |
+| Docker / Compose | Docker activo tras reinicio; Compose v2.32.4 |
+| Contenedores existentes | 12 activos tras reinicio; no se detuvieron ni recrearon |
+| Hermes | hermes-gateway.service activo en systemd --user; no existe unidad de sistema con ese nombre |
+| Entorno Python de prueba | ~/dracky-lab/whisper/.venv, Python 3.14.4, pip 25.1.1 |
+| faster-whisper | 1.2.1 instalado en el venv de prueba |
+| PyAV | 18.1.1 fijado para evitar incompatibilidad de faster-whisper 1.2.1 con PyAV 19 |
+| CTranslate2 / ONNX Runtime | 4.9.3 / 1.32.0 |
+| Importaciones y CPU INT8 | ✅ importaciones correctas; CTranslate2 reporta int8 entre los compute types CPU |
+| large-v3 manual | ✅ descargado en ~/dracky-lab/whisper/models/large-v3/, ocupa 2,9 GB; todavía no se ha cargado ni transcrito audio |
+| Speaches Docker | ⬜ Aún no desplegado |
+| API / transcripción española | ⬜ Pendiente |
+| Integración Open WebUI / Hermes / web / móvil | ⬜ Pendiente, posterior a la validación |
 
-En el host, `VirtualBoxVM` consumía aproximadamente 8,6 GiB RSS; la VM explica la mayor parte de la presión de RAM observada. En el invitado había 4 vCPU y 5,1 GiB disponibles; GPU no visible. Los contenedores de Dracky estaban activos y no se detuvieron.
+Última medición antes de cargar el modelo: 6,0 GiB de RAM disponible, 41 GB libres de disco y 3,0 GiB usados de swap (medición puntual: free -h informó 1,0 GiB usada y 3,0 GiB libre de 4 GiB). El consumo varía con la carga; medir mientras se pruebe large-v3.
 
-**Corrección de arquitectura por decisión explícita de Adri (2026-12-14): todos los motores y servicios de Dracky deben ejecutarse dentro de la VM Ubuntu. No instalar Whisper ni otros motores en CachyOS; la RTX 3050 del host no será dependencia de Dracky. Whisper se probará en CPU dentro de la VM con INT8, midiendo RAM pico, duración y calidad antes de integrarlo con Hermes. La VM dispone de 4 vCPU, 9 GiB asignados y 5,1 GiB disponibles en la captura; no se cambiarán recursos ni contenedores sin revisar y aprobarlo.
+### Despliegue decidido
 
-Python 3.14 no es por sí solo un bloqueo: CTranslate2 añadió soporte para Python 3.14 en 4.6.1 y PyPI publica wheels cp314; aun así, se debe probar en un venv dedicado y no modificar el Python del sistema.
+- Documento operativo: SPEACHES_DOCKER.md.
+- Imagen: ghcr.io/speaches-ai/speaches:latest-cpu.
+- Servicio independiente dracky-speaches, proyecto en ~/dracky-lab/speaches.
+- CPU only: WHISPER__INFERENCE_DEVICE=cpu, WHISPER__COMPUTE_TYPE=int8, dos hilos y un worker.
+- STT_MODEL_TTL=300; API key aleatoria en .env local; UI deshabilitada.
+- Puerto temporal de prueba solo en 127.0.0.1:8787; no publicar a LAN/Internet.
+- Caché HF Hub persistente de Speaches en ~/dracky-lab/speaches/hf-hub-cache.
+- No asumir que Speaches reutiliza la carpeta models/large-v3 ya descargada; conservarla hasta validar. Speaches gestiona sus propias descargas/versiones mediante la API.
+- Primer Compose aislado. No conectar/recrear los otros contenedores todavía. Open WebUI usa la red bridge; Honcho usa honcho-local_default. Resolver conectividad privada más adelante, con revisión.
 
-**Pendiente:** crear entorno virtual aislado en CachyOS, instalar `faster-whisper` junto a las bibliotecas CUDA 12/cuDNN 9 documentadas por el proyecto, cargar `large-v3` con `compute_type=int8_float16`, verificar que CTranslate2 detecta CUDA y transcribir una muestra española. Para la prueba de inferencia, cerrar la VM de forma ordenada o liberar RAM de forma controlada; no matar el proceso VirtualBox ni detener contenedores a la fuerza. Más adelante, exponer un endpoint privado accesible por Tailscale; no publicar un puerto de Whisper a Internet.
+### Criterios para marcar la tarea original de Whisper como hecha
 
-**Estado del tracker original:** “Whisper large-v3 instalado (reconocimiento de voz)” sigue pendiente hasta que el modelo se instale y se valide una transcripción real. No modificar las casillas del tracker en esta fase.
+1. Speaches estable y healthy en Docker.
+2. Modelo Systran/faster-whisper-large-v3 descargado y visible en /v1/models.
+3. Transcripción de audio real en español correcta por /v1/audio/transcriptions.
+4. Registrar duración, CPU, memoria pico y comportamiento de descarga por TTL.
+5. Ningún OOM ni caída de servicios existentes.
 
-### Decisión de arquitectura de Adri — 2026-12-14: Dracky VM-only
+La instalación del venv y la descarga de archivos del modelo **no completan** la tarea del tracker. La integración de voz con Open WebUI/Hermes/web/móvil también sigue pendiente.
 
-Adri confirma que quiere que todos los motores de Dracky se ejecuten dentro de la VM Ubuntu, no en CachyOS. La RTX 3050 del host no será una dependencia. Whisper se instalará en la VM y se probará en CPU con INT8; el rendimiento y el consumo de RAM deben medirse antes de integrar. No cambiar recursos de VirtualBox, Docker ni contenedores existentes sin revisión y aprobación. El plan actualizado está en `WHISPER_STT.md`.
-
-### Nota de compatibilidad faster-whisper (verificación 2026-12-14)
-
-La versión estable disponible en PyPI sigue siendo `faster-whisper 1.2.1` (31-10-2025). Esta versión falla con PyAV 19 porque usa el argumento `metadata_errors` eliminado por PyAV 19; el arreglo ya está en la rama principal, pero no se ha publicado una nueva versión en PyPI. **La instalación deberá fijar `av<19`** (por ejemplo, `av==18.0.0`) hasta que exista release corregido. También existe un reporte de TypeError con Python 3.14; el mantenedor no pudo reproducirlo y lo trasladó a una Discussion. No es un fallo confirmado, pero se prefiere Python 3.13 para el primer entorno si está disponible. El soporte CPython 3.14 de CTranslate2 por sí solo no garantiza que toda la capa faster-whisper funcione. Evidencia y enlaces en `WHISPER_STT.md`.
+Detalle y comandos de continuidad: WHISPER_STT.md y SPEACHES_DOCKER.md.
 
 ## Fase 8 — Minecraft (ampliación 2026-12-09)
 
