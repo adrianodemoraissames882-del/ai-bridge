@@ -104,8 +104,10 @@ La descarga terminó correctamente y el modelo ocupa aproximadamente 2,9 GB en d
 - Docker creó la red independiente `speaches_default`.
 - Contenedor `dracky-speaches` creado y `Started`, usando la imagen CPU descargada y con el puerto `127.0.0.1:8787->8000/tcp`.
 - En la consulta inmediata, `docker compose ps` mostró `Up Less than a second (health: starting)`.
-- `docker compose logs --tail=80 speaches` no devolvió líneas en esa lectura temprana.
-- El estado `healthy` todavía no está confirmado. Falta repetir healthcheck, endpoint `/health`, logs, memoria y verificar que los otros 12 contenedores siguen activos después del arranque.
+- Los logs posteriores mostraron `Application startup complete` y Uvicorn escuchando en `0.0.0.0:8000`; las peticiones sin Bearer quedaron registradas como 403.
+- Uvicorn completó el startup. `/health` sin credenciales devuelve HTTP 403; la misma ruta con `Authorization: Bearer` y SPEACHES_API_KEY devuelve HTTP 200. El healthcheck Docker actual no envía credenciales y por eso permanece en `starting`; el Compose se debe ajustar para autenticarse de forma segura.
+- `dracky-speaches` consumía 117.5 MiB / límite 5 GiB, CPU 3.04%, 6 PIDs. La VM mostró 5.8 GiB disponibles y 1.5 GiB de swap usada. Los 12 contenedores existentes seguían activos.
+- El contenedor incluye `/usr/bin/curl` y Python. Falta corregir el healthcheck para enviar Bearer desde la variable API_KEY interna sin hardcodear el secreto, recrear solo Speaches y confirmar healthy.
 - Todavía no se ha descargado el modelo mediante Speaches ni se ha probado inferencia.
 ## 5. Despliegue Speaches previsto
 
