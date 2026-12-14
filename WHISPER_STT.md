@@ -1,7 +1,7 @@
 # Whisper STT — reconocimiento de voz de Dracky
 
 **Última actualización:** 2026-12-14  
-**Estado:** dependencias de prueba y modelo large-v3 descargados en la VM; imagen CPU oficial de Speaches descargada; contenedor aún no arrancado y transcripción pendiente.  
+**Estado:** dependencias de prueba y modelo large-v3 descargados en la VM; imagen CPU oficial descargada; contenedor `dracky-speaches` creado y arrancado con health `starting` en la primera lectura. API y transcripción pendientes.  
 **Tarea original del tracker:** “Whisper large-v3 instalado (reconocimiento de voz)” — NO marcar como completada todavía.
 
 ## 1. Decisión vigente
@@ -98,6 +98,15 @@ La descarga terminó correctamente y el modelo ocupa aproximadamente 2,9 GB en d
 - El Compose fue validado. La prueba de salud confirmó que el test efectivo es `curl --fail` contra la ruta local de health; el texto Markdown que aparecía en la salida compartida era el formato visual del enlace, no el valor real del Compose.
 - **No se ha creado ni arrancado el contenedor.** Los 12 servicios existentes siguen intactos según la última comprobación anterior al pull.
 
+### 4.4 Primer arranque de Speaches
+
+- Ejecutado `docker compose up -d` desde `~/dracky-lab/speaches`.
+- Docker creó la red independiente `speaches_default`.
+- Contenedor `dracky-speaches` creado y `Started`, usando la imagen CPU descargada y con el puerto `127.0.0.1:8787->8000/tcp`.
+- En la consulta inmediata, `docker compose ps` mostró `Up Less than a second (health: starting)`.
+- `docker compose logs --tail=80 speaches` no devolvió líneas en esa lectura temprana.
+- El estado `healthy` todavía no está confirmado. Falta repetir healthcheck, endpoint `/health`, logs, memoria y verificar que los otros 12 contenedores siguen activos después del arranque.
+- Todavía no se ha descargado el modelo mediante Speaches ni se ha probado inferencia.
 ## 5. Despliegue Speaches previsto
 
 Directorio independiente en la VM:
@@ -134,7 +143,7 @@ La documentación oficial confirma:
 2. Crear ~/dracky-lab/speaches/compose.yaml y .env local; generar una API key aleatoria sin mostrarla en pantalla.
 3. Ejecutar docker compose config -q (validación, sin arrancar contenedor) y revisar que solo publica en loopback.
 4. ✅ Descargar la imagen latest-cpu y registrar su digest: `ghcr.io/speaches-ai/speaches@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8`.
-5. ⬜ Arrancar solo dracky-speaches; revisar estado, healthcheck, logs y memoria. No alterar los demás contenedores.
+5. ✅ Crear y arrancar solo dracky-speaches; el primer estado fue `health: starting`. ⬜ Confirmar healthcheck/API, logs y memoria. No alterar los demás contenedores.
 6. Descargar el modelo mediante la API de Speaches (no preload_models en el primer arranque); verificar /v1/models.
 7. Hacer una transcripción breve en español con large-v3, pasando la API key. Medir duración, CPU, RSS/memoria del contenedor y memoria disponible de la VM. La prueba debe conservarse mientras dure la validación.
 8. Repetir tras el TTL de 300 segundos para verificar descarga de memoria y nueva carga.
