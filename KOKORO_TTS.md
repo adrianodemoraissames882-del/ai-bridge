@@ -1,7 +1,7 @@
 # Kokoro TTS — voz de Dracky
 
 **Última revisión:** 2026-12-14  
-**Estado:** motor/API y generación WAV tras FFmpeg comprobados. La ejecución más reciente con `DRACKY_VOICE=em_alex` generó `dracky-20261214-175810-smaugish.wav` (294 KiB, 24 kHz mono PCM s16le, 6,26 s). Auditoría de espacio: los 72 archivos de voz ocupan 37 MB en total; `em_alex.pt` ocupa 512 KB; el directorio de modelos, 335 MB; la imagen Docker de Kokoro aparece con 4,87 GB en `docker system df -v`. No compensa retirar las otras voces por el ahorro estimado de solo ~36,5 MB. **Limpieza local completada en CachyOS:** eliminados directamente con `rm -f` los dos WAV antiguos de prueba con `em_santa`; se verificó con `ls` que solo quedan la prueba reciente `dracky-20261214-175810-smaugish.wav` y la referencia `dracky-smaugish-078.wav`. Esta operación elimina las entradas de archivo del directorio, pero no garantiza borrado forense de bloques en Btrfs/SSD ni elimina posibles copias en snapshots. Falta escuchar la muestra nueva, alinear el default del script (aún `em_santa`) e integrar TTS en el chat.  
+**Estado:** Kokoro/API y generación WAV tras FFmpeg comprobados. La muestra `dracky-20261214-175810-smaugish.wav` se generó con `em_alex`, se transfirió a CachyOS y Adri la reprodujo con `ffplay`; confirmó que le gusta y que esa es la voz elegida. Se mantiene el filtro `asetrate=24000*0.78,aresample=24000,atempo=0.92` y la referencia `dracky-smaugish-078.wav`. **Hito t87 completado en la capa VM:** motor instalado, endpoint disponible y voz personalizada generada y validada auditivamente. El valor por defecto de `~/bin/dracky-tts.sh` sigue siendo `em_santa`; revisar el script y alinearlo con `em_alex` es el siguiente ajuste operativo pendiente, no una comparación de voces. La integración de TTS en Hermes/chat, API central, Lovable y móvil continúa pendiente. Auditoría de espacio: 72 archivos de voz ocupan 37 MB; `em_alex.pt` 512 KB; directorio de modelos 335 MB; imagen Docker Kokoro 4,87 GB. No compensa retirar las otras voces por ahorrar ~36,5 MB. **Limpieza local completada en CachyOS:** borrados con `rm -f` los dos WAV antiguos con `em_santa`; se verificó que solo permanecen la prueba `dracky-20261214-175810-smaugish.wav` y la referencia `dracky-smaugish-078.wav`. `rm` no garantiza borrado forense en Btrfs/SSD ni elimina posibles copias en snapshots.  
 **Ámbito:** VM Ubuntu Dracky (usuario adri) y pruebas WAV locales en CachyOS. Este documento registra pruebas reales; no implica integración automática con Hermes u Open WebUI.
 
 ## 1. Estado confirmado
@@ -60,6 +60,7 @@ El script solicita un MP3 a `/v1/audio/speech`. Si encuentra FFmpeg, aplica el f
 8. La reproducción con `ffplay -nodisp -autoexit ~/dracky-*-smaugish.wav` falló porque el comodín expandió dos archivos y `ffplay` recibió dos nombres de entrada. El mensaje de error no indica que los WAV estén dañados; hay que pasar un único nombre de archivo por ejecución.
 9. Estas dos ejecuciones validan que FFmpeg crea WAV y que SCP los transfiere, pero **no validan la voz oficial elegida**: el script imprimió `Generando con voz: em_santa`. La elección definitiva de Adri continúa siendo `em_alex` con filtro 0.78/0.92; no volver a comparar las voces.
 10. Después, Adri ejecutó `DRACKY_VOICE=em_alex dracky-tts.sh ...`. El script confirmó `em_alex` y creó en la VM `/home/adri/dracky-lab/tts/dracky-20261214-175810-smaugish.wav` (294 KiB; 24 kHz, mono, PCM s16le; 6,26 s). La generación con la voz elegida quedó validada; falta transferir y escuchar esta muestra concreta en CachyOS.
+11. Adri transfirió a CachyOS esa muestra exacta y la reprodujo con `ffplay -nodisp -autoexit`. Confirmó que le gusta el resultado y que aprueba esta voz como voz definitiva de Dracky. La muestra `dracky-20261214-175810-smaugish.wav` y la referencia `dracky-smaugish-078.wav` se conservaron; solo se eliminaron las dos pruebas antiguas con `em_santa`.
 
 ## 5. Limpieza de pruebas WAV en CachyOS — 2026-12-14
 
@@ -125,30 +126,13 @@ No se han cambiado reglas de red en esta actualización documental.
 
 ## 9. Siguiente paso exacto
 
-El pipeline posterior a FFmpeg ya se ejecutó y los WAV se transfirieron. También se generó correctamente un WAV con la voz oficial `em_alex`. El siguiente paso es transferir y escuchar **ese archivo concreto** desde CachyOS. Después, alinear el valor por defecto del script (ahora sigue siendo `em_santa`) con la elección oficial, previa revisión del script.
+La muestra definitiva ya se ha transferido y reproducido en CachyOS. Adri ha confirmado que le gusta y aprueba el sonido de `em_alex` con el procesamiento 0.78/0.92. No volver a comparar voces ni pedir otra escucha de la referencia ya aprobada.
 
-En **CachyOS**, ejecutar:
+**Pendiente operativo inmediato:** revisar el contenido real de `~/bin/dracky-tts.sh` y, con aprobación de Adri para ese cambio, ajustar su valor por defecto de `em_santa` a `em_alex`. Verificar que conserva el filtro de procesamiento y hacer una generación corta de confirmación. Esta documentación no cambia el script ni la VM.
 
-~~~bash
-scp 'adri@100.66.109.25:~/dracky-lab/tts/dracky-20261214-175810-smaugish.wav' ~/
-ffplay -nodisp -autoexit ~/dracky-20261214-175810-smaugish.wav
-~~~
+Después, la siguiente etapa de producto será diseñar y probar el cableado de texto-respuesta → TTS → audio reproducible y, siguiendo `DRACKY_WEB_MOBILE_INTEGRATION.md`, integrar Kokoro a través de una API central autenticada. No conectar Lovable ni el móvil directamente al puerto 8880 ni exponer ese servicio públicamente.
 
-No pasar un comodín que incluya varios WAV a `ffplay`; reproducir un único nombre exacto por ejecución.
-
-En **CachyOS**, copiar con el comodín remoto entrecomillado:
-
-~~~bash
-scp 'adri@100.66.109.25:~/dracky-lab/tts/dracky-*-smaugish.wav' ~/
-~~~
-
-Para reproducir, pasar **un único archivo** a `ffplay`, por ejemplo:
-
-~~~bash
-ffplay -nodisp -autoexit ~/NOMBRE-EXACTO-smaugish.wav
-~~~
-
-No hace falta volver a comparar voces: `em_alex` + filtro 0.78/0.92 ya es la elección de Adri. La generación de prueba con `em_alex` ya está confirmada; queda escuchar el archivo `dracky-20261214-175810-smaugish.wav`.
+**Tracker:** la tarea `t87` (“Kokoro TTS instalado (voz personalizada de dragón)”) puede marcarse como completada en la etapa VM: motor/API operativos y voz personalizada validada por Adri. Esto no significa que la respuesta por voz esté integrada en el chat; esa parte sigue pendiente.
 
 ## 10. No hacer todavía
 
