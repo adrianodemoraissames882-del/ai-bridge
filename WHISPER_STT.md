@@ -33,15 +33,13 @@ Añadir reconocimiento de voz para que Dracky pueda recibir audio, transcribirlo
 
 ## 3. Decisión de ejecución
 
-**Candidato elegido para la primera prueba: CachyOS + RTX 3050.**
+**Decisión definitiva de Adri (2026-12-14): todo Dracky debe ejecutarse dentro de la VM Ubuntu.** No instalar Whisper ni otros motores en CachyOS como dependencia de Dracky. La RTX 3050 del host queda fuera de esta arquitectura; la VM no tiene GPU visible y Whisper funcionará inicialmente por CPU.
 
-La VM no tiene GPU visible y dispone de 4 vCPU. La ejecución de large-v3 por CPU dentro de la VM podría aumentar la presión de memoria y competir con los servicios existentes. Se mantiene la VM como entorno de servicios/orquestación; el host realiza la inferencia GPU durante la etapa de laboratorio.
+Arquitectura objetivo:
 
-Arquitectura posterior, todavía no implementada:
+`audio → servicio STT dentro de VM Ubuntu → faster-whisper/large-v3 (CPU, INT8) → texto → Hermes/Open WebUI`
 
-`audio → endpoint STT privado en CachyOS → faster-whisper/large-v3 → texto → VM/Hermes`
-
-El endpoint deberá limitarse a la red privada/Tailscale, con autenticación o control de acceso adecuado. No exponer Whisper ni otros servicios internos directamente a Internet.
+La VM dispone de 4 vCPU, 9 GiB RAM asignados (aprox. 5,1 GiB disponibles en la captura) y 42 GiB libres en disco. El consumo real de large-v3 debe medirse con los contenedores existentes activos; no prometer rendimiento en tiempo real. Si la presión de RAM/CPU resulta excesiva, pausar y evaluar alternativas más pequeñas o ajustes de recursos con aprobación de Adri. CachyOS no será un nodo de inferencia ni requisito para que Dracky funcione.
 
 ## 4. Dependencias verificadas en la documentación
 
@@ -60,22 +58,22 @@ No instalar el paquete Arch `cuda` completo sin necesidad: en la ficha consultad
 
 La captura mostraba solo 2,2 GiB disponibles en el host, porque VirtualBoxVM consumía unos 8,6 GiB RSS. Antes de cargar large-v3, cerrar Ubuntu mediante apagado normal o reducir de forma ordenada la carga del host; no matar VirtualBox ni detener los contenedores a la fuerza.
 
-El README de faster-whisper publica para large-v2 una referencia de 2.926 MB VRAM con INT8 en una RTX 3070 Ti de 8 GB. Es solo una referencia del modelo/GPUs y no garantiza el consumo de large-v3 en la RTX 3050. Empezar con `int8_float16`, sin batching, comprobar VRAM y ajustar tras medir.
+En la VM no hay GPU visible, así que las referencias de VRAM/CUDA no aplican. Empezar con CPU + INT8, sin batching, y medir RAM pico y duración de transcripción. La cifra de 5,1 GiB disponibles es una captura puntual, no una garantía de memoria libre durante la inferencia.
 
 ## 6. Próximos pasos
 
-1. Crear un venv aislado, por ejemplo `~/.local/share/dracky-whisper/.venv`.
-2. Preferir Python 3.13 para el venv inicial; comprobar si está disponible. Si se usa Python 3.14, aislarlo y validar la transcripción básica. Instalar dentro del venv `faster-whisper==1.2.1`, `av<19` (o `av==18.0.0`), `nvidia-cublas-cu12` y `nvidia-cudnn-cu12==9.*`.
-3. Configurar `LD_LIBRARY_PATH` desde las rutas instaladas dentro del venv.
-4. Verificar importación de CTranslate2 y detección de CUDA.
-5. Con la VM apagada ordenadamente o memoria liberada de forma controlada, descargar `large-v3` y ejecutar una transcripción de audio en español con `compute_type="int8_float16"`.
-6. Registrar latencia, VRAM/RAM máxima y calidad. Solo entonces diseñar el servicio STT privado para Hermes/VM.
+1. Comprobar versión de Ubuntu, Python, arquitectura, memoria disponible, espacio y límites de los contenedores; no cambiar asignaciones de VM todavía.
+2. Crear un venv aislado dentro de `~/dracky-lab` (no modificar Python del sistema).
+3. Instalar `faster-whisper==1.2.1` y fijar `av<19` (por ejemplo `av==18.0.0`) por la incompatibilidad documentada con PyAV 19. No instalar paquetes CUDA/cuDNN: el primer despliegue es CPU-only.
+4. Descargar `large-v3` en almacenamiento persistente de Dracky y ejecutar una transcripción de audio en español con `device="cpu"`, `compute_type="int8"` y sin batching.
+5. Medir duración, RAM pico, CPU y calidad mientras se mantienen los servicios actuales; si hay presión excesiva, detener la prueba limpiamente y evaluar modelo menor/ajustes con Adri.
+6. Solo tras validar la transcripción, diseñar el servicio STT dentro de la VM para Hermes/Open WebUI. No exponerlo fuera de la red privada.
 
 ## 7. No hacer todavía
 
-- No instalar CUDA Toolkit completo ni cuDNN del sistema sin una razón demostrada.
-- No instalar Whisper en la VM ni cargar large-v3 por CPU sin una prueba de recursos.
-- No modificar Python global ni instalar paquetes con sudo/pip global.
+- No instalar CUDA Toolkit/cuDNN ni configurar inferencia en CachyOS: Adri ha decidido que todos los motores de Dracky vivan en la VM.
+- No instalar Whisper en global ni modificar el Python del sistema Ubuntu; usar venv.
+- No aumentar RAM/CPU de VirtualBox ni detener contenedores sin revisar el impacto y obtener aprobación.
 - No tocar Kokoro, su contenedor, script, red o configuración de Hermes.
 - No exponer puertos STT a Internet.
 - No marcar la tarea de Whisper en el tracker original hasta haber instalado el modelo y probado una transcripción real.
