@@ -1,6 +1,7 @@
 # LOG — ai-bridge
 
 ```
+2026-12-14 | ChatGPT (OpenAI) | Auditoría tracker: los tres snapshots contienen 162 tareas (t1–t162), no 183; t184–t191 siguen solo en el delta y el contador de index.html está desactualizado.
 2026-12-14 | ChatGPT (OpenAI) | Adri confirma voz definitiva `em_alex` + filtro 0.78/0.92; corregido STATUS/KOKORO: comparación cerrada, validación del script y flujo de voz siguen pendientes.
 ```
 2026-12-14 | ChatGPT (OpenAI) | Documentado Kokoro TTS en KOKORO_TTS.md: contenedor/API probados, script dracky-tts.sh creado, FFmpeg instalado después y WAV procesado aún pendiente; corregido STATUS por discrepancia t184–t191 (delta/docs sí, snapshots JSX/HTML no).
