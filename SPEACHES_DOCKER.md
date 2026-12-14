@@ -59,7 +59,11 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8000/health"]
+      test:
+        - CMD-SHELL
+        - >-
+          printf 'header = "Authorization: Bearer %s"\n' "$API_KEY" |
+          curl --config - --fail --silent http://127.0.0.1:8000/health >/dev/null
       interval: 30s
       timeout: 10s
       retries: 5
@@ -102,6 +106,16 @@ Resultado observado:
 - **No está confirmado todavía como healthy**. La siguiente tarea es repetir comprobaciones después de que termine el arranque: `/health`, `docker compose ps`, `docker inspect` del health status y logs. No descargar el modelo hasta verificar health/API.
 
 Los 12 contenedores preexistentes no se recrearon ni modificaron; Speaches es un proyecto Compose independiente.
+## Diagnóstico de autenticación y healthcheck — 2026-12-14
+
+Después del primer arranque, Uvicorn completó el startup y quedó escuchando en el puerto 8000 del contenedor. La petición no autenticada a `/health` devolvió HTTP 403 (`Not authenticated`); Docker intentaba usar esa misma ruta sin credenciales, por lo que su healthcheck permaneció en `starting`.
+
+Adri probó la misma ruta pasando `Authorization: Bearer` con `SPEACHES_API_KEY` leída de `.env`: **HTTP 200 OK**. Se confirmó también que el contenedor incluye `/usr/bin/curl` y Python en `/home/ubuntu/speaches/.venv/bin/python3`.
+
+Consumo observado antes de cargar el modelo: `dracky-speaches` 117.5 MiB / límite 5 GiB, CPU 3.04%, 6 PIDs. RAM disponible en la VM 5.8 GiB; swap usada 1.5 GiB. Los 12 contenedores preexistentes seguían activos.
+
+**Corrección pendiente en la VM:** sustituir el healthcheck por el bloque autenticado mostrado en «Compose previsto». El test usa `CMD-SHELL`, `printf` y `curl --config -`: la variable `API_KEY` se lee desde el entorno interno del contenedor y el encabezado se pasa por stdin, sin dejar el secreto literal en `compose.yaml` ni en argumentos de `curl`. Después recrear solo `dracky-speaches` con `docker compose up -d` desde este proyecto y verificar `healthy`. No desactivar la autenticación.
+
 ## Preparación paso a paso (VM Ubuntu)
 
 ### 1. Comprobaciones antes de escribir
@@ -175,7 +189,13 @@ Registrar el digest devuelto para reproducibilidad. Solo debe aparecer el servic
 ### 5. Verificar salud y API
 
 ~~~bash
-curl --fail http://127.0.0.1:8787/health
+cd ~/dracky-lab/speaches
+set -a
+. ./.env
+set +a
+printf 'header = "Authorization: Bearer %s"\n' "$SPEACHES_API_KEY" | \
+  curl --config - --fail --silent --show-error http://127.0.0.1:8787/health
+unset SPEACHES_API_KEY
 ~~~
 
 Para consultar registry/modelos, usar la clave desde el .env sin mostrarla:
@@ -190,7 +210,7 @@ curl --fail --silent \\
   http://127.0.0.1:8787/v1/registry?task=automatic-speech-recognition
 ~~~
 
-Si el healthcheck no está sano, revisar docker compose logs --tail=120 speaches y no descargar el modelo aún.
+En la imagen probada, `/health` devuelve 403 sin credenciales y 200 con Bearer API key. El healthcheck Docker debe enviar esta clave desde `$API_KEY` del contenedor usando el bloque seguro de «Compose previsto». No desactivar `API_KEY` ni poner el secreto literal en `compose.yaml`. Revisar `docker compose logs --tail=120 speaches` y no descargar el modelo hasta que Docker muestre `healthy`.
 
 ### 6. Descargar el modelo desde Speaches
 
