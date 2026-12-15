@@ -1,3 +1,5 @@
+> **Actualización de Fase 6 — 2026-12-15:** Kokoro TTS y Whisper large-v3 están completados en la capa VM. La validación STT utilizó audio Kokoro y produjo transcripción española casi idéntica; memoria pico ~2,61 GiB/5 GiB y sin OOM. TTS default se alineó a `em_alex`. Integración con Open WebUI/Hermes/web/móvil, visión, generación multimedia, APIs y HUD siguen pendientes.
+
 # STATUS — Dracky / lab / CachyOS
 
 > **Regla doble agente:** STATUS + LOG en cada avance.
@@ -39,9 +41,9 @@ Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de acep
 | Decisión | Estado |
 |----------|--------|
 | Equipo de 4 (Orquestador + Documentación + Programación + Investigación) | ✅ Oficial; operación inicial **solo lectura** |
-| t87 — Kokoro TTS | ✅ Completada en capa VM: contenedor/API disponibles, WAV generado con `em_alex`, transferido a CachyOS y escuchado/aprobado por Adri. Pendiente alinear default del script (aún `em_santa`) e integrar la respuesta por voz en chat/API/web/móvil |
+| t87 — Kokoro TTS | ✅ Completada en capa VM: contenedor/API disponibles, WAV generado con `em_alex`, transferido y aprobado auditivamente por Adri. El registro del 15/12 confirma que el default del script ya se alineó con `em_alex`. Integración de respuesta por voz en chat/API/web/móvil pendiente |
 | Voz base oficial | ✅ Elegida por Adri: `em_alex` procesada con `asetrate=24000*0.78,aresample=24000,atempo=0.92` (`dracky-smaugish-078.wav`) |
-| Whisper STT | 🟡 Speaches en Docker + large-v3 CPU INT8 aprobado; venv y modelo descargados en VM, despliegue y transcripción aún pendientes |
+| Whisper STT | ✅ Speaches en Docker + large-v3 CPU INT8; modelo descargado y visible en API; transcripción real en español validada el 15/12, sin OOM. Integración con clientes pendiente |
 | Paquetes de voces Kokoro | ✅ Auditoría: 72 archivos ocupan 37 MB; `em_alex.pt` pesa 512 KB. Se conservan las demás voces: borrarlas recuperaría solo ~36,5 MB y no compensa modificar la imagen |
 | Respuesta automática por voz en chat | ⬜ Pendiente; no integrado con Hermes/Open WebUI/web |
 | No tocar repo privado `dracky` (Lovable) | ✅ Sigue vigente |
@@ -62,7 +64,7 @@ Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de acep
 
 Detalle y comandos de continuidad: `KOKORO_TTS.md`.
 
-**Whisper large-v3 ya tiene una copia manual en la VM y las dependencias del venv de prueba están validadas; Speaches en Docker está desplegado y `healthy`, y su registro confirma el modelo large-v3 con español. Falta descargar el modelo en la caché gestionada por Speaches y validar una transcripción real.** LLaVA, ComfyUI/SDXL, CogVideoX, TripoSR y las APIs antivirus no se instalaron. Tampoco se ha cableado Kokoro al chat.
+**Whisper large-v3 está completado en la capa STT de la VM:** el modelo fue descargado mediante Speaches, aparece en `/v1/models` y una transcripción real de audio Kokoro en español fue validada el 15/12; el pico observado fue ~2,61 GiB / límite 5 GiB, sin OOM. La integración en Open WebUI/Hermes/web/móvil sigue pendiente. LLaVA, ComfyUI/SDXL, CogVideoX, TripoSR y las APIs antivirus no se instalaron. Tampoco está integrada la respuesta automática por voz en el chat.
 
 ## Fase 6 — Whisper STT: Speaches en Docker (actualización 2026-12-14)
 
@@ -168,7 +170,7 @@ Recuento del original, siguiendo los contadores de fase y sus marcas:
 | 3 — Memoria Persistente | 9 | 10 | 1 |
 | 4 — Infraestructura y Monitorización | 8 | 8 | 0 |
 | 5 — Agente e Investigación | 5 | 5 | 0 |
-| 6 — Voz, Visión, Imágenes y Antivirus | 1 | 14 | 13 |
+| 6 — Voz, Visión, Imágenes y Antivirus | 2 | 14 | 12 |
 | 7 — Integraciones personales y Gaming | 0 | 5 | 5 |
 | 8 — Servidores Minecraft + Crossplay | 0 | 16 | 16 |
 | 9 — VPS 24/7 + Dokploy + Anti-DDoS | 0 | 17 | 17 |
@@ -177,7 +179,7 @@ Recuento del original, siguiendo los contadores de fase y sus marcas:
 | 12 — Personalización del sistema | 0 | 10 | 10 |
 | **Total** | **105** | **191** | **86** |
 
-Tareas sin marca ✓ que el original deja pendientes en las primeras fases: conexión de WhatsApp con Hermes (Fase 1B), ocultar el badge “Edit with Lovable” en producción (Fase 2), y descargar Qwen2.5:14b (Fase 3). En la Fase 6, Kokoro TTS ya está marcado; las otras 13 tareas siguen sin marca, empezando por Whisper large-v3. Las fases 7–12 están completamente pendientes según el original.
+Tareas sin marca ✓ que el original deja pendientes en las primeras fases: conexión de WhatsApp con Hermes (Fase 1B), ocultar el badge “Edit with Lovable” en producción (Fase 2), y descargar Qwen2.5:14b (Fase 3). En la Fase 6, Kokoro TTS y Whisper large-v3 ya tienen evidencia para estar marcados; quedan 12 tareas pendientes. Las fases 7–12 están completamente pendientes según el original.
 
 **Instrucción de reconciliación:** conservar como completadas todas las tareas que ya aparecen marcadas en el TXT, incluidas las que puedan parecer antiguas o sospechosas: Adri aclara que esas tareas se realizaron anteriormente. No reabrirlas ni desmarcarlas por el mero hecho de que no se hayan repetido en esta sesión. El hito “Kokoro TTS instalado” ya estaba marcado; la escucha aprobada de `em_alex` aporta evidencia adicional y queda detallada en `KOKORO_TTS.md`, pero no requiere añadir otra casilla al original.
 
