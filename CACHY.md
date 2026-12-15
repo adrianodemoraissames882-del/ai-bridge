@@ -1,6 +1,6 @@
 # CachyOS — host físico Adri
 
-> **Alcance y fiabilidad:** inventario consolidado con información comunicada y salidas de diagnóstico compartidas hasta el **2026-12-03**. No es una lectura en vivo del PC. Cada dato está etiquetado como último dato registrado, histórico, objetivo o pendiente de verificar. Antes de tocar particiones, Btrfs, Snapper, Limine o Windows hay que volver a inspeccionar el equipo.
+> **Alcance y fiabilidad:** inventario consolidado con información comunicada y salidas de diagnóstico compartidas hasta el **2026-12-15**. Las cifras de disco/Snapper de esta fecha son una captura puntual posterior a la limpieza; el resto de apartados puede seguir conteniendo datos históricos. No es una lectura en vivo del PC. Cada dato está etiquetado como último dato registrado, histórico, objetivo o pendiente de verificar. Antes de tocar particiones, Btrfs, Snapper, Limine o Windows hay que volver a inspeccionar el equipo.
 >
 > **Seguridad:** este repositorio es público. No guardar aquí contraseñas, tokens, claves privadas SSH, archivos .env, números de serie ni datos de autenticación.
 
@@ -58,15 +58,18 @@ Las cifras anteriores son una fotografía de una sesión, no el espacio disponib
 
 ### Snapper y snapshots
 
-- Snapper está en uso para proteger CachyOS.
-- Se ha indicado que existía un snapshot inicial considerado conocido/bueno (#6).
-- Durante la instalación de `scrcpy` y `android-tools` se crearon snapshots pre/post de Snapper #91 y #92.
-- Se observó una salida de `/.snapshots` cercana a 871 GiB, incompatible a primera vista con el tamaño del volumen; se consideró un dato sospechoso que necesita explicación mediante medición Btrfs correcta.
-- Se revisaron snapshots y tamaños exclusivos en sesiones anteriores. No se debe borrar nada solo por el número o tamaño aparente.
-- Antes de limpiar: revisar `snapper list`, `btrfs filesystem usage /` y el uso exclusivo de cada snapshot. Conservar el snapshot de recuperación que Adri haya identificado como bueno.
+- Snapper está en uso para proteger CachyOS (configuración `root`, subvolumen `/`).
+- Snapshot histórico conservado: **#6 — Fresh CachyOS Installation**, marcado `important=yes` (13/11/2026 20:19:20).
+- Limpieza autorizada y ejecutada el **15/12/2026**: `sudo snapper -c root delete --sync 49-96`. Se eliminaron los 48 snapshots #49–#96 (pares pre/post de instalaciones, actualizaciones y retiradas de paquetes). No se eliminaron subvolúmenes manualmente.
+- Snapshots que quedaron tras la limpieza: **#6**, **#97 (pre)** y **#98 (post)**. #97–98 son el par de la retirada de KDE Connect del 13/12/2026.
+- Resultado después de la limpieza: `df -h /` mostró 212G de tamaño, 165G usados, **45G disponibles (79%)**. `btrfs filesystem usage /` mostró 211,38 GiB de tamaño, 164,70 GiB usados y **44,61 GiB libres estimados** (mínimo 30,93 GiB). Antes de borrar, el dato comunicado era 35G disponibles en `df` y 34,19 GiB libres estimados por Btrfs.
+- Cuotas/qgroups Btrfs: no habilitadas; `btrfs qgroup show -reF /` respondió `quotas not enabled`. No se activaron.
+- Configuración previa observada: `NUMBER_CLEANUP=yes`, `NUMBER_LIMIT=50`, `NUMBER_LIMIT_IMPORTANT=15`, `NUMBER_MIN_AGE=1800`, `TIMELINE_CREATE=no`, `TIMELINE_CLEANUP=yes`, `EMPTY_PRE_POST_CLEANUP=yes`.
+- Adri ejecutó `sudo snapper -c root set-config "NUMBER_LIMIT=2" "NUMBER_LIMIT_IMPORTANT=1"` después de la limpieza. **Pendiente verificar con `snapper -c root get-config` que los dos valores quedaron persistidos.**
+- En Snapper, los límites normal e importante se cuentan independientemente: `NUMBER_LIMIT=2` regula los snapshots normales y `NUMBER_LIMIT_IMPORTANT=1` los marcados `important=yes`; por tanto, no debe interpretarse como un máximo absoluto de dos snapshots. La documentación de Snapper también indica que `NUMBER_MIN_AGE` condiciona la limpieza automática.
+- La configuración numérica no elimina más snapshots de inmediato por sí sola. Tras comprobar la lectura de la configuración, verificar también que el mecanismo de limpieza automática esté activo antes de dar por garantizado el mantenimiento periódico.
 
-**Regla de protección:** no ejecutar limpiezas de Snapper, `btrfs balance`, cambios de perfiles RAID, eliminación de dispositivos Btrfs ni operaciones de particionado sin diagnóstico actual y autorización explícita.
-
+**Regla de protección:** no ejecutar limpiezas adicionales de Snapper, `btrfs balance`, cambios de perfiles RAID, eliminación de dispositivos Btrfs ni operaciones de particionado sin diagnóstico actual y autorización explícita. Conservar #6 mientras Adri lo considere su referencia de instalación inicial.
 ## 3. Historial de reducción de Windows y ampliación de CachyOS
 
 - En una medición anterior, C: aparecía con 332,57 GiB y 224,64 GiB libres.
