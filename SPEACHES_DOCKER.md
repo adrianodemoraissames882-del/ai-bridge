@@ -1,7 +1,9 @@
+> **Nota de cronología:** los apartados posteriores que dicen “pendiente de descarga” o “pendiente de inferencia” documentan el estado anterior al 15/12/2026. Para el estado actual prevalece el resultado validado que figura arriba.
+
 # Speaches en Docker — Dracky STT
 
 **Fecha:** 2026-12-14  
-**Estado:** imagen CPU oficial descargada; `dracky-speaches` está `healthy`; `/health` autenticado responde HTTP 200; el registro autenticado confirma `Systran/faster-whisper-large-v3` con español. Descarga del modelo gestionada por Speaches e inferencia aún pendientes.
+**Estado vigente (2026-12-15):** despliegue Speaches CPU healthy; modelo `Systran/faster-whisper-large-v3` descargado y visible en `/v1/models`; transcripción real de audio Kokoro en español validada (texto casi idéntico); pico de memoria observado ~2,61 GiB / 5 GiB, sin OOM. La integración con Open WebUI/Hermes/web/móvil permanece pendiente.
 
 ## Objetivo
 
