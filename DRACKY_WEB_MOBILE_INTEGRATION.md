@@ -296,3 +296,21 @@ La voz de referencia aprobada sigue siendo `em_alex` con postprocesado `asetrate
 El inventario muestra servicios escuchando en todas las interfaces (entre ellos Open WebUI, Kokoro, n8n, Grafana, cAdvisor, SearXNG, Ollama, Prometheus y Node Exporter). Esto no prueba por sí solo que sean accesibles desde Internet; verificar firewall, interfaces de VM y rutas Tailscale antes de cualquier modificación. No exponer motores individuales ni cambiar reglas en esta fase.
 
 Siguiente paso seguro: inspección de solo lectura de miembros de `bridge` y `speaches_default`, prueba DNS/HTTP desde el contenedor Open WebUI, revisión de nombres de variables de audio sin valores secretos y consulta de la configuración actual del Audio Engine. Solo entonces proponer un cambio de red mínimo y reversible.
+
+
+## 11. Decisiones de Fase 6 — 2026-12-15
+
+La Fase 6 mantiene las catorce tareas originales (t87–t100). Se actualizan las herramientas y el orden, sin convertir la fase en una lista de instalaciones independientes.
+
+- **t87/t88 — VM completada:** Kokoro TTS con `em_alex` y filtro oficial 0.78/0.92; Speaches con faster-whisper large-v3 CPU INT8 y transcripción real española. No equivale a integración en el producto.
+- **t89 — primera prioridad:** Open WebUI Voice Mode como laboratorio inicial, usando Speaches para STT y Kokoro para TTS. Gemini queda opcional, no dependencia. Mark-LVIII no se incorpora como dependencia: la licencia CC BY-NC 4.0 no encaja en el objetivo de producto comercial.
+- **API central:** después de validar el flujo en Open WebUI, diseñar una única API/adaptadores para que Lovable y la futura PWA consuman las mismas capacidades; la API sigue pendiente, no se afirma implementada.
+- **t90:** evaluar Qwen3-VL:2b mediante Ollama; comprobar primero versión (>=0.12.7 según la propuesta técnica) y memoria/CPU/disco antes de descargar.
+- **t91–t93:** ComfyUI con modelo adecuado a recursos (sin imponer SDXL), vídeo aplazado (no instalar CogVideoX/Wan en VM actual), y 3D experimental con Shap-E texto→3D y TripoSR imagen→3D.
+- **t94/t98:** ClamAV + YARA-X, monitor de archivos acotado y coordinación de Hermes. Detectar, registrar, notificar y cuarentena controlada; no permitir borrado ni acciones privilegiadas automáticas.
+- **t95:** HIBP NotifyMe y Pwned Passwords para protección personal/parcial; no asumir gratis la API de búsqueda por correo.
+- **t96:** PhishTank + URLhaus/ThreatFox y proveedor de reputación IP según licencia/cuota. Revisar privacidad de datos antes de enviar URLs a URLScan.
+- **t97:** reutilizar el bot Telegram ya creado; queda pendiente conectarlo y validar una notificación real. No crear otro bot.
+- **t99/t100:** HUD construido en frontend con Three.js + React/CSS/SVG propios, enlazado a estados compartidos de voz: idle, listening, transcribing, processing, speaking y error.
+
+Secuencia: t89 → API central de voz → t90 → t94+t97+t98 → t95+t96 → t99+t100 → t91–t93. Las tareas t87/t88 solo se cuentan como completadas en capa VM; la finalización de API y producto exige prueba desde las interfaces.
