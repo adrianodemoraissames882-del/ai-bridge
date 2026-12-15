@@ -259,3 +259,40 @@ Una capacidad se considerará integrada de extremo a extremo cuando:
 ## 12. Próximo paso inmediato
 
 Obtener de Adri la autorización de **solo lectura** para revisar el repositorio privado `dracky` y preparar el mapa de integración basado en el código real. Hasta entonces, no inferir ni modificar su implementación.
+
+
+## 10. Actualización operativa — 2026-12-15: Hub y audio local
+
+### Hub privado
+
+- `/hub/` responde HTTP 200 tanto por `127.0.0.1` como por la IP Tailscale `100.66.109.25`; Nginx sirve la ruta.
+- Fuente: `/home/adri/dracky-hub/`; copia servida: `/var/www/dracky-hub/`.
+- El Hub actual todavía presenta tracker/estadísticas. La nueva dirección aprobada por Adri es retirarlos de la interfaz y convertir el Hub en centro de control privado. El tracker permanece en `ai-bridge`; no se borra ni se incrusta completo en el Hub.
+- El rediseño debe revisarse antes de ejecutar el instalador o sustituir la copia servida. No modificar Nginx ni el repo Lovable en esa etapa.
+
+### Conectividad de voz observada
+
+- `open-webui` está en la red Docker `bridge` y publica el puerto de host 3000.
+- `kokoro-tts` también está en `bridge`, con servicio en 8880.
+- `dracky-speaches` está healthy y publica `127.0.0.1:8787->8000`, pero pertenece a `speaches_default`, no a la red `bridge`.
+- No se ha cambiado ninguna red, puerto o variable de entorno. El mapeo host loopback de Speaches no equivale a una dirección alcanzable desde otro contenedor.
+
+### Integración Open WebUI prevista
+
+La documentación de Open WebUI admite servidores self-hosted compatibles con el formato OpenAI:
+
+- STT: `/v1/audio/transcriptions`, configurado como proveedor OpenAI-compatible con el modelo que el servidor espera.
+- TTS: `/v1/audio/speech`, configurado como motor OpenAI-compatible, con voz y modelo válidos.
+- Las URL base deben apuntar a direcciones alcanzables **desde el backend de Open WebUI**. En una red Docker compartida se usa el nombre DNS del contenedor y su puerto interno; no `localhost` dentro del contenedor de Open WebUI.
+
+Speaches declara compatibilidad OpenAI para STT y Kokoro FastAPI para TTS. Antes de configurar, comprobar versión/build actual de Open WebUI, modelo/formatos esperados y autenticación real del endpoint Speaches. No revelar API keys.
+
+La voz de referencia aprobada sigue siendo `em_alex` con postprocesado `asetrate=24000*0.78,aresample=24000,atempo=0.92`. La conexión directa de Open WebUI al endpoint TTS no aplica automáticamente ese filtro. Si la prueba directa no conserva el timbre/ritmo aprobado, implementar un adaptador privado que aplique el postprocesado; no dar por hecho que un parámetro de velocidad equivale al filtro.
+
+**Distinción importante:** dictado STT y lectura TTS son capacidades estándar de audio. Una conversación manos libres/realtime puede requerir un endpoint WebSocket Realtime compatible adicional; no marcar el modo full-duplex como completo solo por haber conectado STT y TTS estándar.
+
+### Seguridad y orden siguiente
+
+El inventario muestra servicios escuchando en todas las interfaces (entre ellos Open WebUI, Kokoro, n8n, Grafana, cAdvisor, SearXNG, Ollama, Prometheus y Node Exporter). Esto no prueba por sí solo que sean accesibles desde Internet; verificar firewall, interfaces de VM y rutas Tailscale antes de cualquier modificación. No exponer motores individuales ni cambiar reglas en esta fase.
+
+Siguiente paso seguro: inspección de solo lectura de miembros de `bridge` y `speaches_default`, prueba DNS/HTTP desde el contenedor Open WebUI, revisión de nombres de variables de audio sin valores secretos y consulta de la configuración actual del Audio Engine. Solo entonces proponer un cambio de red mínimo y reversible.
