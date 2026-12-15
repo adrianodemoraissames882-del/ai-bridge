@@ -1,8 +1,11 @@
+> **Nota de cronología:** las secciones de diagnóstico/preparación del 14/12 describen el estado anterior a la descarga e inferencia. El resultado vigente del 15/12, añadido al comienzo de este documento, las supersede.
+
 # Whisper STT — reconocimiento de voz de Dracky
 
 **Última actualización:** 2026-12-14  
-**Estado:** dependencias de prueba y copia manual de large-v3 descargadas en la VM; imagen CPU oficial y contenedor `dracky-speaches` desplegados (`healthy`); `/health` autenticado devuelve HTTP 200; el registro confirma large-v3 con español. Descarga gestionada por Speaches e inferencia aún pendientes.  
-**Tarea original del tracker:** “Whisper large-v3 instalado (reconocimiento de voz)” — NO marcar como completada todavía.
+**Estado vigente (2026-12-15): COMPLETADO en la capa STT de la VM.** Speaches funciona en Docker, `Systran/faster-whisper-large-v3` se descargó y aparece en `/v1/models`; una prueba con audio generado por Kokoro produjo una transcripción correcta en español, descrita en el último registro como casi idéntica al texto. Durante la inferencia el contenedor alcanzó aproximadamente 2,61 GiB de su límite de 5 GiB, sin OOM.  
+**Tarea original del tracker:** “Whisper large-v3 instalado (reconocimiento de voz)” — **SÍ marcar como completada**.  
+**No incluido en este hito:** integración de STT con Open WebUI, Hermes, Lovable o móvil; sigue pendiente.
 
 ## 1. Decisión vigente
 
