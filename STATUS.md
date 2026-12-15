@@ -7,7 +7,7 @@
 
 - **Quién:** ChatGPT (OpenAI)
 - **Cuándo:** 2026-12-15
-- **Qué:** Mantenimiento de Snapper en CachyOS, autorizado por Adri. Se eliminaron de forma sincronizada los snapshots #49–#96; quedaron #6 (importante), #97 (pre) y #98 (post). El espacio disponible pasó de 35G a 45G según `df -h /`; Btrfs estima 44,61 GiB libres. Se ejecutó el ajuste `NUMBER_LIMIT=2` y `NUMBER_LIMIT_IMPORTANT=1`; queda comprobar lectura y mecanismo automático. Detalle en CACHY.md.
+- **Qué:** Mantenimiento de Snapper en CachyOS, autorizado por Adri. Se eliminaron con `--sync` los snapshots #49–#96; quedaron #6 (importante), #97 (pre) y #98 (post). El espacio pasó de 35G a 45G libres según `df -h /`; Btrfs estima 44,61 GiB libres. Configuración final verificada: `NUMBER_CLEANUP=yes`, `NUMBER_LIMIT=2`, `NUMBER_LIMIT_IMPORTANT=1`, `NUMBER_MIN_AGE=1800`. `snapper-cleanup.timer` está enabled y active. Detalle en CACHY.md.
 ## Decisiones de Adri — 2026-12-14
 
 | Decisión / dirección | Estado |
@@ -227,3 +227,8 @@ Adri eliminó directamente desde CachyOS, sin papelera, los dos WAV antiguos con
 - `btrfs qgroup show -reF /` confirmó que las cuotas no están habilitadas; no se activaron.
 - Adri ejecutó `sudo snapper -c root set-config "NUMBER_LIMIT=2" "NUMBER_LIMIT_IMPORTANT=1"`. La lectura posterior con `get-config` aún está pendiente. Los límites normal e importante se contabilizan independientemente; no significan dos snapshots totales.
 - No se tocaron particiones, subvolúmenes, Limine, Windows, VM Dracky ni datos de usuario.
+
+
+## Verificación final de limpieza automática Snapper — 2026-12-15
+
+Adri compartió la salida de `snapper -c root get-config`: `NUMBER_LIMIT=2`, `NUMBER_LIMIT_IMPORTANT=1`, `NUMBER_CLEANUP=yes` y `NUMBER_MIN_AGE=1800` están persistidos. `systemctl is-enabled snapper-cleanup.timer` devolvió `enabled`; `systemctl is-active snapper-cleanup.timer` devolvió `active`. `systemctl list-timers --all` mostró el temporizador con próxima ejecución programada y el servicio `snapper-cleanup.service`. La limpieza automática queda habilitada; no se modificaron más valores ni servicios.
