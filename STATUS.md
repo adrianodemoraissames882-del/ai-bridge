@@ -57,6 +57,39 @@ Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de acep
 | Respuesta automática por voz en chat | ⬜ Pendiente; no integrado con Hermes/Open WebUI/web |
 | No tocar repo privado `dracky` (Lovable) | ✅ Sigue vigente |
 
+## Fase 6 — decisiones técnicas y orden de implementación (2026-12-15)
+
+**Se conservan exactamente las 14 tareas t87–t100.** La propuesta cambia herramientas y secuencia, no crea más tareas en esta fase. Estados distinguidos por capa: VM, API e interfaz/producto.
+
+| ID | Decisión vigente | Estado / criterio |
+|---|---|---|
+| t87 | Kokoro + `em_alex` + filtro Smaugish 0.78/0.92 | ✅ VM validada; conectar después con Open WebUI/API/web |
+| t88 | Speaches + faster-whisper large-v3 CPU INT8 | ✅ VM validada con transcripción real en español; conectar después con Open WebUI/API/web |
+| t89 | Open WebUI Voice Mode + Speaches STT + Kokoro TTS | 🔜 Primera prioridad; Gemini opcional, sin dependencia obligatoria de Gemini ni del código Mark-LVIII |
+| t90 | Qwen3-VL:2b vía Ollama | ⬜ Comprobar Ollama >=0.12.7, RAM/disco/carga antes de descargar o activar |
+| t91 | ComfyUI + modelo compatible con recursos disponibles | ⏸ Aplazado; no instalar SDXL en la VM actual |
+| t92 | Generación de vídeo, motor sustituible | ⏸ Aplazado; no instalar CogVideoX/Wan en la VM actual |
+| t93 | Shap-E texto→3D; TripoSR imagen→3D | ⬜ Prueba experimental futura, no servicio desplegado |
+| t94 | ClamAV + YARA-X para análisis local | ⬜ Implementar primero el análisis seguro de archivos |
+| t95 | HIBP NotifyMe + Pwned Passwords | ⬜ Uso personal/gratuito parcial; no asumir API de búsquedas de correos gratis |
+| t96 | PhishTank + URLhaus/ThreatFox + proveedor IP según condiciones | ⬜ Revisar cuotas/licencias; privacidad de URLs antes de URLScan |
+| t97 | Telegram Bot API | ⬜ El bot ya existe; falta conectar y probar una alerta real. No crear otro bot |
+| t98 | Monitor de archivos + ClamAV + YARA-X + Hermes | ⬜ Detección, notificación y cuarentena controlada; nunca borrado/acciones privilegiadas autónomas |
+| t99 | HUD del frontend con Three.js + React/CSS/SVG propio | ⬜ Implementar en interfaz, no como motor/servicio Docker |
+| t100 | HUD ligado a estados de voz compartidos | ⬜ Después de t89; estados idle/listening/transcribing/processing/speaking/error |
+
+### Orden de implementación aprobado
+
+1. **t89 — voz en Open WebUI:** primero inventario de solo lectura y conectividad desde el backend de Open WebUI hacia Speaches/Kokoro; probar micrófono → transcripción → respuesta → audio. Preservar el filtro oficial 0.78/0.92; añadir adaptador TTS solo si la integración directa no lo reproduce.
+2. **API central de Dracky:** diseñar adaptadores/contratos seguros para reutilizar STT/TTS desde Lovable y la futura PWA. La API sigue siendo una pieza por diseñar, no instalada.
+3. **t90 — visión:** verificar versión de Ollama y recursos antes de probar Qwen3-VL:2b.
+4. **t94 + t97 + t98 — seguridad local y alertas:** ClamAV/YARA-X, monitor acotado y primera notificación real por el bot Telegram existente; cuarentena controlada.
+5. **t95 + t96 — filtraciones y reputación:** integrar únicamente fuentes y planes cuyas condiciones permitan el uso previsto.
+6. **t99 + t100 — HUD:** construirlo en el frontend y conectarlo a los mismos estados/eventos de voz.
+7. **t91–t93 — multimedia:** dejar imagen/vídeo/3D para experimentos con recursos medidos; no instalar ahora modelos pesados.
+
+**Restricciones vigentes:** todos los motores Dracky viven en la VM Ubuntu; no duplicarlos en CachyOS, Lovable ni Android. La futura API central media el acceso. No exponer directamente puertos internos. Hermes puede explicar/notificar y proponer cuarentena, pero no borrar archivos ni ejecutar acciones privilegiadas por su cuenta. Mark-LVIII (CC BY-NC 4.0) solo puede inspirar diseño/flujo; no incorporarlo como dependencia del producto.
+
 ## Fase 6 — Voz, visión, imágenes y antivirus (actualización 2026-12-14)
 
 | Elemento | Estado real |
