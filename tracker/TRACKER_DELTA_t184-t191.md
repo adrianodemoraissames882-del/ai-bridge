@@ -1,7 +1,7 @@
 # Delta tracker — t184–t191 (2026-12-09)
 
 Insertar estas tareas en **Fase 8 — Servidores Minecraft + Crossplay**, después de `t113`.
-Estado: **Pendiente** todas.
+Estado de origen: **Pendiente** todas. **Integradas en la aplicación interactiva `tracker/index.html` el 2026-12-15**; las copias JSX archivadas se preservan sin alterar.
 
 ```js
 { id: "t184", label: "Skill análisis de mods Minecraft (.jar/.zip) desde chat → catálogo blocks.json" },
@@ -17,4 +17,4 @@ Estado: **Pendiente** todas.
 Documento de feature: `../FEATURE_MINECRAFT_BUILDS.md`  
 STATUS: actualizado 2026-12-09.
 
-**Nota:** Actualizar también `DrakyTracker-v14.jsx` e `index.html` en este directorio si aún no incluyen t184–t191.
+**Nota de integración (2026-12-15):** t184–t191 ya están integradas en `tracker/index.html`. `DrakyTracker-v14.jsx` se conserva como snapshot archivado y no se modifica.
