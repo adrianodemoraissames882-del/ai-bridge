@@ -10,6 +10,7 @@
 - **Quién:** Dracky (Hermes)
 - **Cuándo:** 2026-12-15
 - **Qué:** Nuevo **Dracky Hub** en `/hub/`: front en **React 18** (UMD local, sin CDN) + CSS animado — 12 tarjetas de servicios, tracker por fases (16 barras) y stats del lab. Fuentes en `~/dracky-hub/` (`index.html`, `styles.css`, `app.js`, `vendor/`); instalación en `/var/www/dracky-hub` vía `install-hub.sh` (requiere sudo). Verificado en navegador: 12 cards, 16 fases, 28 ascuas. **Pendiente:** ejecutar el script con sudo. Nota: la tabla del tracker suma **106** completadas en las filas de fase, pero la fila Total aún dice **105** (revisar cuál es la correcta).
+
 ## Decisiones de Adri — 2026-12-14
 
 | Decisión / dirección | Estado |
