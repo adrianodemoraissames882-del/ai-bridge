@@ -65,7 +65,7 @@ Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de acep
 |---|---|---|
 | t87 | Kokoro + `em_alex` + filtro Smaugish 0.78/0.92 | ✅ VM validada; conectar después con Open WebUI/API/web |
 | t88 | Speaches + faster-whisper large-v3 CPU INT8 | ✅ VM validada con transcripción real en español; conectar después con Open WebUI/API/web |
-| t89 | Open WebUI Voice Mode + Speaches STT + Kokoro TTS | 🔜 Primera prioridad; Gemini opcional, sin dependencia obligatoria de Gemini ni del código Mark-LVIII |
+| t89 | Open WebUI Standard Voice Mode + Speaches STT + Kokoro TTS | 🔜 Primera prioridad; Gemini opcional, sin dependencia obligatoria de Gemini ni del código Mark-LVIII |
 | t90 | Qwen3-VL:2b vía Ollama | ⬜ Comprobar Ollama >=0.12.7, RAM/disco/carga antes de descargar o activar |
 | t91 | ComfyUI + modelo compatible con recursos disponibles | ⏸ Aplazado; no instalar SDXL en la VM actual |
 | t92 | Generación de vídeo, motor sustituible | ⏸ Aplazado; no instalar CogVideoX/Wan en la VM actual |
@@ -80,7 +80,7 @@ Detalle completo, diagramas, flujos, seguridad, etapas, plan y criterios de acep
 
 ### Orden de implementación aprobado
 
-1. **t89 — voz en Open WebUI:** primero inventario de solo lectura y conectividad desde el backend de Open WebUI hacia Speaches/Kokoro; probar micrófono → transcripción → respuesta → audio. Preservar el filtro oficial 0.78/0.92; añadir adaptador TTS solo si la integración directa no lo reproduce.
+1. **t89 — voz estándar en Open WebUI (no Realtime inicialmente):** primero inventario de solo lectura y conectividad desde el backend de Open WebUI hacia Speaches/Kokoro; probar micrófono → transcripción → respuesta → audio. Preservar el filtro oficial 0.78/0.92; añadir adaptador TTS solo si la integración directa no lo reproduce.
 2. **API central de Dracky:** diseñar adaptadores/contratos seguros para reutilizar STT/TTS desde Lovable y la futura PWA. La API sigue siendo una pieza por diseñar, no instalada.
 3. **t90 — visión:** verificar versión de Ollama y recursos antes de probar Qwen3-VL:2b.
 4. **t94 + t97 + t98 — seguridad local y alertas:** ClamAV/YARA-X, monitor acotado y primera notificación real por el bot Telegram existente; cuarentena controlada.
