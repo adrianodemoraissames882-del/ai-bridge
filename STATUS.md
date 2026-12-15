@@ -9,7 +9,15 @@
 
 - **Quién:** Dracky (Hermes)
 - **Cuándo:** 2026-12-15
-- **Qué:** Nuevo **Dracky Hub** en `/hub/`: front en **React 18** (UMD local, sin CDN) + CSS animado — 12 tarjetas de servicios, tracker por fases (16 barras) y stats del lab. Fuentes en `~/dracky-hub/` (`index.html`, `styles.css`, `app.js`, `vendor/`); instalación en `/var/www/dracky-hub` vía `install-hub.sh` (requiere sudo). Verificado en navegador: 12 cards, 16 fases, 28 ascuas. **Pendiente:** ejecutar el script con sudo. Nota: la tabla del tracker suma **106** completadas en las filas de fase, pero la fila Total aún dice **105** (revisar cuál es la correcta).
+- **Qué:** El inventario de Adri confirma que `http://127.0.0.1/hub/` y `http://100.66.109.25/hub/` responden HTTP 200 (`text/html`) desde Nginx. Código fuente del Hub en `~/dracky-hub/` y copia servida en `/var/www/dracky-hub/`. El Hub actual aún incluye tracker y estadísticas fijas; Adri pidió retirarlos del Hub y rediseñarlo como centro de control. El tracker de `ai-bridge` se conserva y se actualiza por separado. No se ha desplegado ningún rediseño ni se ha tocado Nginx.
+
+## Continuidad inmediata — 2026-12-15
+
+- **Inventario runtime:** 13 contenedores en ejecución; `dracky-speaches` está healthy en `127.0.0.1:8787`. Open WebUI y Kokoro están en la red Docker `bridge`; Speaches está en `speaches_default`. No se cambiaron redes ni contenedores.
+- **Accesibilidad:** Nginx escucha en el puerto 80 y ambos endpoints locales de `/hub/` devuelven HTTP 200. Las fuentes del Hub y su copia servida están localizadas.
+- **Red/seguridad pendiente de auditoría:** Open WebUI (3000), Kokoro (8880), n8n (5678), Grafana (3001), cAdvisor (8081), SearXNG (8080), Ollama (11434), Prometheus (9090) y Node Exporter (9100) escuchan en todas las interfaces según `ss -lntp`. Esto no demuestra exposición pública por sí solo; verificar firewall, modo de red y acceso real antes de cualquier cambio. No cerrar ni abrir puertos sin revisión.
+- **Siguiente trabajo técnico:** integrar Speaches STT y Kokoro TTS en Open WebUI. La documentación oficial confirma que Open WebUI admite servidores OpenAI-compatibles para `/v1/audio/transcriptions` y `/v1/audio/speech`; las URL se resuelven desde el backend y requieren conectividad entre contenedores. El filtro de voz `0.78/0.92` puede requerir un adaptador porque la configuración TTS directa no aplica por sí misma el postprocesado FFmpeg.
+- **Regla:** antes de cambiar redes/variables/configuración, revisar conectividad y configuración de audio en solo lectura, sin imprimir secretos. No modificar el repo privado `dracky` (Lovable).
 
 ## Decisiones de Adri — 2026-12-14
 
