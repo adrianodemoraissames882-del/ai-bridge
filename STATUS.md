@@ -6,8 +6,8 @@
 ## Última mano
 
 - **Quién:** ChatGPT (OpenAI)
-- **Cuándo:** 2026-12-14
-- **Qué:** Speaches se mantiene `healthy` en `127.0.0.1:8787`. En `/v1/registry?task=automatic-speech-recognition`, la API autenticada devuelve `Systran/faster-whisper-large-v3` y sus idiomas incluyen español (`es`). Línea base pre-descarga: VM 5,7 GiB RAM disponible, 1,5 GiB swap usada y 36 GB libres; `dracky-speaches` 132,6 MiB / 5 GiB, 0,15% CPU, 6 PIDs. No se ha ejecutado el POST ni cargado el modelo. Descarga gestionada por Speaches y transcripción real siguen pendientes. Actualizados SPEACHES_DOCKER.md, WHISPER_STT.md, STATUS.md y LOG.md.
+- **Cuándo:** 2026-12-15
+- **Qué:** Mantenimiento de Snapper en CachyOS, autorizado por Adri. Se eliminaron de forma sincronizada los snapshots #49–#96; quedaron #6 (importante), #97 (pre) y #98 (post). El espacio disponible pasó de 35G a 45G según `df -h /`; Btrfs estima 44,61 GiB libres. Se ejecutó el ajuste `NUMBER_LIMIT=2` y `NUMBER_LIMIT_IMPORTANT=1`; queda comprobar lectura y mecanismo automático. Detalle en CACHY.md.
 ## Decisiones de Adri — 2026-12-14
 
 | Decisión / dirección | Estado |
@@ -217,3 +217,13 @@ La implementación Minecraft, el cableado voz→chat y la integración web/móvi
 ## Limpieza de pruebas WAV locales — 2026-12-14
 
 Adri eliminó directamente desde CachyOS, sin papelera, los dos WAV antiguos con `em_santa` mediante `rm -f -- "$HOME/dracky-20261214-174924-smaugish.wav" "$HOME/dracky-20261214-174956-smaugish.wav"`. Verificación posterior: solo quedan `dracky-20261214-175810-smaugish.wav` (prueba nueva con `em_alex`) y `dracky-smaugish-078.wav` (referencia oficial). No se tocaron snapshots, Btrfs, Snapper, papelera ni backups. `rm` no garantiza borrado forense en SSD/Btrfs. Detalle en `KOKORO_TTS.md`.
+
+
+## Mantenimiento de CachyOS — Snapper/Btrfs (2026-12-15)
+
+- Adri autorizó retirar snapshots antiguos para reducir ocupación. Diagnóstico previo: snapshots #6 y #49–#98; el #6 era `Fresh CachyOS Installation` con `important=yes`; #97–98 eran el par pre/post más reciente.
+- Ejecutado `sudo snapper -c root delete --sync 49-96`. Resultado verificado con `snapper -c root list`: se conservan #6, #97 y #98. Los snapshots #49–#96 desaparecieron de la lista.
+- Espacio tras la limpieza: `df -h /` = 212G total, 165G usados, 45G disponibles, 79%; Btrfs = 164,70 GiB usados y 44,61 GiB libres estimados. Antes: 35G en df y 34,19 GiB libres por Btrfs. Mejora aproximada: +10G según df.
+- `btrfs qgroup show -reF /` confirmó que las cuotas no están habilitadas; no se activaron.
+- Adri ejecutó `sudo snapper -c root set-config "NUMBER_LIMIT=2" "NUMBER_LIMIT_IMPORTANT=1"`. La lectura posterior con `get-config` aún está pendiente. Los límites normal e importante se contabilizan independientemente; no significan dos snapshots totales.
+- No se tocaron particiones, subvolúmenes, Limine, Windows, VM Dracky ni datos de usuario.
