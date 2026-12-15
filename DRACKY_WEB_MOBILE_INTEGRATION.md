@@ -303,7 +303,7 @@ Siguiente paso seguro: inspección de solo lectura de miembros de `bridge` y `sp
 La Fase 6 mantiene las catorce tareas originales (t87–t100). Se actualizan las herramientas y el orden, sin convertir la fase en una lista de instalaciones independientes.
 
 - **t87/t88 — VM completada:** Kokoro TTS con `em_alex` y filtro oficial 0.78/0.92; Speaches con faster-whisper large-v3 CPU INT8 y transcripción real española. No equivale a integración en el producto.
-- **t89 — primera prioridad:** Open WebUI Voice Mode como laboratorio inicial, usando Speaches para STT y Kokoro para TTS. Gemini queda opcional, no dependencia. Mark-LVIII no se incorpora como dependencia: la licencia CC BY-NC 4.0 no encaja en el objetivo de producto comercial.
+- **t89 — primera prioridad:** Open WebUI Standard Voice Mode como laboratorio inicial, usando Speaches para STT y Kokoro para TTS. No activar Realtime ni introducir Gemini como requisito en esta primera integración. Gemini queda opcional, no dependencia. Mark-LVIII no se incorpora como dependencia: la licencia CC BY-NC 4.0 no encaja en el objetivo de producto comercial.
 - **API central:** después de validar el flujo en Open WebUI, diseñar una única API/adaptadores para que Lovable y la futura PWA consuman las mismas capacidades; la API sigue pendiente, no se afirma implementada.
 - **t90:** evaluar Qwen3-VL:2b mediante Ollama; comprobar primero versión (>=0.12.7 según la propuesta técnica) y memoria/CPU/disco antes de descargar.
 - **t91–t93:** ComfyUI con modelo adecuado a recursos (sin imponer SDXL), vídeo aplazado (no instalar CogVideoX/Wan en VM actual), y 3D experimental con Shap-E texto→3D y TripoSR imagen→3D.
