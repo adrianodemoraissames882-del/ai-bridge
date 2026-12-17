@@ -314,3 +314,35 @@ La Fase 6 mantiene las catorce tareas originales (t87–t100). Se actualizan las
 - **t99/t100:** HUD construido en frontend con Three.js + React/CSS/SVG propios, enlazado a estados compartidos de voz: idle, listening, transcribing, processing, speaking y error.
 
 Secuencia: t89 → API central de voz → t90 → t94+t97+t98 → t95+t96 → t99+t100 → t91–t93. Las tareas t87/t88 solo se cuentan como completadas en capa VM; la finalización de API y producto exige prueba desde las interfaces.
+
+
+## 13. Evidencia operativa de voz y red Docker — 2026-12-17
+
+Esta actualización añade resultados medidos en la VM Ubuntu, sin inspeccionar ni modificar el repositorio privado `dracky` (Lovable).
+
+### Conectividad probada desde el backend de Open WebUI
+
+| Destino | Operación | Resultado |
+|---|---|---|
+| Speaches | `GET http://dracky-speaches:8000/v1/models` con Bearer | HTTP 200 |
+| Kokoro | `GET http://kokoro-tts:8880/v1/audio/voices` | HTTP 200; `em_alex` disponible |
+
+La clave de Speaches se obtuvo internamente desde `docker inspect` y no se mostró. Kokoro escucha en el puerto interno 8880; el intento previo al 8888 devolvió Connection refused por puerto incorrecto.
+
+### Topología observada
+
+- `open-webui`: `bridge` + `dracky-voice`; publicación host 3000 → contenedor 8080; volumen nombrado `open-webui` en `/app/backend/data`; sin etiquetas Compose en la inspección.
+- `kokoro-tts`: `bridge` + `dracky-voice`; publicación host 8880 → contenedor 8880; sin mounts y sin etiquetas Compose. Su capa escribible contiene cambios observados previamente; preservar antes de recrear.
+- `dracky-speaches`: `speaches_default` + `dracky-voice`; publicación host solo loopback `127.0.0.1:8787 → 8000`; caché HF con bind mount; proyecto Compose `speaches` en `/home/adri/dracky-lab/speaches/compose.yaml`.
+- `dracky-voice` es una red bridge de usuario conectada manualmente en runtime. La conectividad está probada, pero todavía no está declarada persistentemente en los manifiestos de los tres servicios.
+- La red predeterminada `bridge` también aloja `searxng`, `grafana`, `n8n` y `cadvisor`; no debe sustituirse ni modificarse como parte de esta integración.
+
+### Estado y límites
+
+- Confirmado: DNS/HTTP entre los contenedores, autenticación Speaches, endpoint de voces Kokoro y disponibilidad de `em_alex`.
+- No confirmado: selección/configuración del Audio Engine de Open WebUI, STT desde micrófono dentro de Open WebUI, TTS de respuesta, reproducción real y aplicación del filtro Smaugish 0.78/0.92 en la ruta integrada.
+- No se recrearon contenedores, no se editaron Compose y no se cambiaron puertos, redes, variables o volúmenes.
+- Backups pre-migración documentados localmente: volumen de Open WebUI con SHA-256 registrado y directorio confidencial de `inspect.json`/ `.env`. No se suben a GitHub.
+- La conexión actual es una fase de laboratorio para validar t89; no cambia el principio de arquitectura: web y móvil deberán consumir una API central autenticada, no puertos internos de Kokoro/Speaches directamente.
+
+Detalle operativo, topología, backups y próximos pasos: [DOCKER_VOICE_NETWORK.md](DOCKER_VOICE_NETWORK.md).
