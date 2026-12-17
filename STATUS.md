@@ -1,4 +1,6 @@
-> **Actualización de Fase 6 — 2026-12-15:** Kokoro TTS y Whisper large-v3 están completados en la capa VM. La validación STT utilizó audio Kokoro y produjo transcripción española casi idéntica; memoria pico ~2,61 GiB/5 GiB y sin OOM. TTS default se alineó a `em_alex`. Integración con Open WebUI/Hermes/web/móvil, visión, generación multimedia, APIs y HUD siguen pendientes.
+> **Actualización operativa de voz — 2026-12-17:** desde el backend del contenedor `open-webui`, Speaches respondió HTTP 200 a `GET /v1/models` usando Bearer autenticado sin mostrar la clave; Kokoro respondió HTTP 200 a `GET /v1/audio/voices` y confirmó `em_alex`. Se completó auditoría de solo lectura: `open-webui` y `kokoro-tts` no tienen etiquetas Compose; `dracky-speaches` sí pertenece al proyecto `speaches`. Los tres están conectados en runtime a `dracky-voice`, pero aún no de forma persistente. No se recreó ni cambió ningún contenedor, red, puerto, volumen o Compose. t89 sigue en curso: falta persistir la red y probar el ciclo real de audio desde Open WebUI. Detalle: `DOCKER_VOICE_NETWORK.md`.
+>
+> > **Actualización de Fase 6 — 2026-12-15:** Kokoro TTS y Whisper large-v3 están completados en la capa VM. La validación STT utilizó audio Kokoro y produjo transcripción española casi idéntica; memoria pico ~2,61 GiB/5 GiB y sin OOM. TTS default se alineó a `em_alex`. Integración con Open WebUI/Hermes/web/móvil, visión, generación multimedia, APIs y HUD siguen pendientes.
 
 # STATUS — Dracky / lab / CachyOS
 
@@ -7,9 +9,22 @@
 
 ## Última mano
 
-- **Quién:** Dracky (Hermes)
-- **Cuándo:** 2026-12-15
-- **Qué:** El inventario de Adri confirma que `http://127.0.0.1/hub/` y `http://100.66.109.25/hub/` responden HTTP 200 (`text/html`) desde Nginx. Código fuente del Hub en `~/dracky-hub/` y copia servida en `/var/www/dracky-hub/`. El Hub actual aún incluye tracker y estadísticas fijas; Adri pidió retirarlos del Hub y rediseñarlo como centro de control. El tracker de `ai-bridge` se conserva y se actualiza por separado. No se ha desplegado ningún rediseño ni se ha tocado Nginx.
+- **Quién:** ChatGPT (OpenAI), con pruebas ejecutadas por Adri en la VM
+- **Cuándo:** 2026-12-17
+- **Qué:** Paso 8 de voz validado parcialmente: Speaches autenticado HTTP 200 desde Open WebUI; Kokoro `/v1/audio/voices` HTTP 200 y `em_alex` disponible. Auditoría Docker de solo lectura completada. Los tres contenedores comparten `dracky-voice` en runtime, pero la red aún no es persistente para Open WebUI/Kokoro y tampoco está declarada como externa en el Compose de Speaches. No se modificaron servicios. Próximo paso: inspección completa de configuración y preservación de la capa escribible de Kokoro antes de preparar Compose equivalentes.
+
+## Continuidad inmediata — 2026-12-17: voz y redes Docker
+
+- `open-webui`: running, imagen `ghcr.io/open-webui/open-webui:main`, puerto host 3000 → 8080 (publicación en todas las interfaces según HostIp vacío), volumen nombrado `open-webui` → `/app/backend/data` (medición previa ~1,1 GB), redes `bridge` + `dracky-voice`, sin etiquetas Compose.
+- `kokoro-tts`: running, imagen `ghcr.io/remsky/kokoro-fastapi-cpu:latest`, puerto host 8880 → 8880 (publicación en todas las interfaces), redes `bridge` + `dracky-voice`, sin mounts y sin etiquetas Compose. Revisar la capa escribible: `docker diff` anterior mostraba cambios bajo `/app`; no recrear antes de preservarla.
+- `dracky-speaches`: running, proyecto Compose `speaches` en `/home/adri/dracky-lab/speaches/compose.yaml`; puerto `127.0.0.1:8787 → 8000`; caché persistente `~/dracky-lab/speaches/hf-hub-cache`; redes `speaches_default` + `dracky-voice`.
+- La red `bridge` predeterminada (172.17.0.0/16) contiene además `searxng`, `grafana`, `n8n` y `cadvisor`: no modificarla ni desconectar esos servicios. `dracky-voice` es bridge de usuario (172.20.0.0/16); `speaches_default` es bridge de proyecto (172.19.0.0/16).
+- `docker inspect` confirmó nombres de variables, puertos, montajes y etiquetas; no se imprimieron valores de secretos. La búsqueda de Compose bajo `/home/adri` (maxdepth 7) encontró Speaches, Hermes y Honcho; no encontró manifiestos de Open WebUI ni Kokoro.
+- Backups pre-migración ya existentes: Open WebUI `/home/adri/dracky-lab/backups/open-webui-volume-20261215-172405.tar.gz` (964 MB; SHA-256 `3aed5cde9930f80e8e84efd9c1d33255895c00464decaa3b14306bd64dd439fe`); inventario confidencial en `/home/adri/dracky-lab/backups/voice-pre-migration-20261215-173712` (permisos 700/600, contiene inspect/env; no subir ni compartir).
+- **Pendiente:** contrastar archivos Compose y backups locales; reconstruir la configuración exacta de Open WebUI/Kokoro sin perder Ollama, variables, volúmenes, puertos ni la capa de Kokoro; diseñar conexión externa persistente a `dracky-voice`; validar cada Compose antes de cualquier recreación. No ejecutar cambios hasta revisar plan.
+- **Estado de t89:** conectividad y autenticación validadas; catálogo Kokoro y `em_alex` disponibles. Aún no se ha probado audio real desde Open WebUI ni el filtro Smaugish en la ruta integrada. No marcar t89 completa.
+
+Documentación operativa: `DOCKER_VOICE_NETWORK.md`, `KOKORO_TTS.md`, `SPEACHES_DOCKER.md`, `WHISPER_STT.md` y `DRACKY_WEB_MOBILE_INTEGRATION.md`.
 
 ## Continuidad inmediata — 2026-12-15
 
