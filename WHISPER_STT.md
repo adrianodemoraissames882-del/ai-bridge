@@ -2,10 +2,17 @@
 
 # Whisper STT — reconocimiento de voz de Dracky
 
-**Última actualización:** 2026-12-14  
+**Última actualización:** 2026-12-17  
 **Estado vigente (2026-12-15): COMPLETADO en la capa STT de la VM.** Speaches funciona en Docker, `Systran/faster-whisper-large-v3` se descargó y aparece en `/v1/models`; una prueba con audio generado por Kokoro produjo una transcripción correcta en español, descrita en el último registro como casi idéntica al texto. Durante la inferencia el contenedor alcanzó aproximadamente 2,61 GiB de su límite de 5 GiB, sin OOM.  
 **Tarea original del tracker:** “Whisper large-v3 instalado (reconocimiento de voz)” — **SÍ marcar como completada**.  
 **No incluido en este hito:** integración de STT con Open WebUI, Hermes, Lovable o móvil; sigue pendiente.
+
+## Estado de acceso desde Open WebUI — 2026-12-17
+
+- Desde el contenedor `open-webui`, una petición autenticada a `http://dracky-speaches:8000/v1/models` devolvió HTTP 200.
+- El secreto se obtuvo dentro de la VM desde la configuración de `dracky-speaches` y se inyectó temporalmente al proceso de prueba; no se imprimió ni documentó su valor.
+- La prueba valida conectividad por la red compartida runtime `dracky-voice` y autenticación Bearer. No valida todavía una transcripción enviada desde el Audio Engine de Open WebUI.
+- La red todavía no está declarada de forma persistente para todos los contenedores. No afirmar que la integración STT de Open WebUI está completada.
 
 ## 1. Decisión vigente
 
@@ -199,3 +206,10 @@ La integración con Open WebUI/Hermes/web/móvil es un trabajo posterior y no de
 - Integración Open WebUI: https://speaches.ai/usage/open-webui-integration/
 - faster-whisper: https://github.com/SYSTRAN/faster-whisper
 - Nota PyAV 19/faster-whisper 1.2.1: https://github.com/SYSTRAN/faster-whisper/discussions/1739
+
+
+## Prueba de API desde Open WebUI — 2026-12-17
+
+Adri ejecutó una petición desde `open-webui` a `http://dracky-speaches:8000/v1/models`. La clave Bearer se leyó desde las variables del contenedor `dracky-speaches` sin imprimir su valor. Resultado: **Speaches autenticado: HTTP 200**.
+
+Esta comprobación verifica acceso y autenticación entre contenedores. No equivale a enviar un audio a `/v1/audio/transcriptions` desde Open WebUI ni a validar el modo de conversación de voz. Mantener t89 en curso hasta la prueba vertical completa.
