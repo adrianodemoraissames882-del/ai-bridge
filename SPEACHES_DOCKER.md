@@ -3,7 +3,7 @@
 # Speaches en Docker — Dracky STT
 
 **Fecha:** 2026-12-14  
-**Estado vigente (2026-12-15):** despliegue Speaches CPU healthy; modelo `Systran/faster-whisper-large-v3` descargado y visible en `/v1/models`; transcripción real de audio Kokoro en español validada (texto casi idéntico); pico de memoria observado ~2,61 GiB / 5 GiB, sin OOM. La integración con Open WebUI/Hermes/web/móvil permanece pendiente.
+**Estado vigente (2026-12-17):** despliegue CPU y STT large-v3 en VM validados previamente; desde el contenedor `open-webui`, la consulta autenticada `GET http://dracky-speaches:8000/v1/models` devuelve HTTP 200. Open WebUI y Speaches se comunican mediante la red runtime `dracky-voice`. La conexión aún no está declarada como red externa persistente en Compose; la configuración de Audio de Open WebUI y el recorrido real STT→respuesta→TTS siguen pendientes.
 
 ## Objetivo
 
@@ -310,3 +310,18 @@ La consulta fue de solo lectura y no descargó el modelo. Documentación oficial
 - https://speaches.ai/usage/speech-to-text/
 - https://speaches.ai/usage/open-webui-integration/
 - https://github.com/speaches-ai/speaches
+
+
+## Integración de red con Open WebUI — 2026-12-17
+
+- Adri extrajo `API_KEY` desde `docker inspect dracky-speaches` sin imprimirla y la pasó temporalmente al proceso Python dentro de `open-webui`.
+- Desde `open-webui`, `GET http://dracky-speaches:8000/v1/models` con encabezado Bearer devolvió **HTTP 200**.
+- La prueba demuestra resolución por nombre y aceptación de la API key desde el backend de Open WebUI. No se imprimió el valor del secreto.
+- La petición anterior no autenticada a un endpoint protegido devolvió HTTP 403; la autenticación sigue habilitada.
+- `dracky-speaches` está conectado a `speaches_default` y, por una conexión runtime manual, a `dracky-voice`. La auditoría encontró también a `open-webui` y `kokoro-tts` en `dracky-voice`.
+- El Compose del proyecto está en `/home/adri/dracky-lab/speaches/compose.yaml`; la etiqueta de proyecto es `speaches`. La red `dracky-voice` aún no está declarada como externa en ese Compose.
+- Publicación host preservada: `127.0.0.1:8787 -> 8000/tcp`. La comunicación entre contenedores utiliza el puerto interno 8000, no el puerto de host 8787.
+- Bind mount preservado: `/home/adri/dracky-lab/speaches/hf-hub-cache` → `/home/ubuntu/.cache/huggingface/hub`.
+- No se modificó el Compose, `.env`, red, contenedor, publicación ni caché durante la prueba.
+
+**Límite:** listar modelos autenticadamente no constituye una transcripción desde Open WebUI. Falta configurar/probar el Audio Engine y comprobar el flujo de audio de extremo a extremo. La red persistente se tratará en `DOCKER_VOICE_NETWORK.md`.
