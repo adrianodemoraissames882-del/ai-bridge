@@ -54,6 +54,7 @@ Continúa desde Pendiente en STATUS. No toques el repo privado dracky (Lovable) 
 | KOKORO_TTS.md | Instalación, prueba y continuidad de voz Kokoro |
 | WHISPER_STT.md | Estado STT, modelo Whisper y arquitectura aprobada |
 | SPEACHES_DOCKER.md | Guía operativa de Speaches en Docker |
+| DOCKER_VOICE_NETWORK.md | Topología Docker de voz, pruebas Open WebUI↔Speaches/Kokoro, backups y plan de persistencia |
 | tracker/ | Copias versionadas del código del tracker |
 | LOG.md | Historial corto |
 | CACHY.md | Host CachyOS / dual boot / Tailscale |
