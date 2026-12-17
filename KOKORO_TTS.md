@@ -130,7 +130,9 @@ No se han cambiado reglas de red en esta actualización documental.
 
 La muestra definitiva ya se ha transferido y reproducido en CachyOS. Adri ha confirmado que le gusta y aprueba el sonido de `em_alex` con el procesamiento 0.78/0.92. No volver a comparar voces ni pedir otra escucha de la referencia ya aprobada.
 
-**Pendiente operativo inmediato:** revisar el contenido real de `~/bin/dracky-tts.sh` y, con aprobación de Adri para ese cambio, ajustar su valor por defecto de `em_santa` a `em_alex`. Verificar que conserva el filtro de procesamiento y hacer una generación corta de confirmación. Esta documentación no cambia el script ni la VM.
+**Estado del script:** el registro operativo del 2026-12-15 confirma que el valor por defecto de `~/bin/dracky-tts.sh` se alineó con `em_alex` y se generó una nueva muestra. Esta documentación no modifica el script ni la VM.
+
+**Siguiente paso operativo:** completar la integración de voz en Open WebUI después de hacer persistente la red Docker y revisar las configuraciones originales. La prueba del 2026-12-17 solo verificó que Open WebUI puede consultar el catálogo de voces Kokoro; aún no se ha probado generación/reproducción desde la interfaz ni el postprocesado Smaugish en esa ruta.
 
 Después, la siguiente etapa de producto será diseñar y probar el cableado de texto-respuesta → TTS → audio reproducible y, siguiendo `DRACKY_WEB_MOBILE_INTEGRATION.md`, integrar Kokoro a través de una API central autenticada. No conectar Lovable ni el móvil directamente al puerto 8880 ni exponer ese servicio públicamente.
 
@@ -138,7 +140,7 @@ Después, la siguiente etapa de producto será diseñar y probar el cableado de 
 
 ## 10. No hacer todavía
 
-- No integrar Kokoro con Hermes, Open WebUI, el chat web o el HUD todavía.
+- No dar por completada la integración con Open WebUI: la conectividad y el catálogo de voces ya están probados, pero falta configurar el Audio Engine y validar síntesis y reproducción reales. Hermes, la API central, Lovable y el HUD siguen pendientes.
 - No instalar Chatterbox.
 - No cargar Whisper large-v3, SDXL, CogVideoX ni TripoSR en esta VM sin revisar recursos y ubicación de ejecución.
 - No modificar `~/.hermes/config.yaml`, toolsets, permisos ni el repositorio privado `dracky` (Lovable) sin autorización explícita.
