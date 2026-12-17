@@ -10,18 +10,18 @@ Este repo **no** es el código de Dracky. Solo estado, handoff e incidentes.
 
 ## Lectura obligatoria ahora
 
-1. [STATUS.md](STATUS.md) — estado actual (lab + Cachy)
-2. [LOG.md](LOG.md) — historial corto
-3. [DRACKY_WEB_MOBILE_INTEGRATION.md](DRACKY_WEB_MOBILE_INTEGRATION.md) — arquitectura común VM/API/Lovable/Android, flujos Kokoro/Hermes, seguridad y plan
-4. [KOKORO_TTS.md](KOKORO_TTS.md) — estado real, pruebas y continuidad de voz Kokoro
-5. [WHISPER_STT.md](WHISPER_STT.md) — decisión, compatibilidad y estado del reconocimiento de voz
-6. [SPEACHES_DOCKER.md](SPEACHES_DOCKER.md) — despliegue Docker, configuración segura y validación STT
-5. [CACHY.md](CACHY.md) — dual boot, host y Tailscale
-6. [CONTROL_PC.md](CONTROL_PC.md) — control remoto del PC CachyOS (allowlist y comandos)
-7. [SCRIPT_IA.md](SCRIPT_IA.md) — reglas de handoff
-8. [INCIDENT_HERMES_ROLLBACK.md](INCIDENT_HERMES_ROLLBACK.md) — si hablas de passwords/VM rota
-9. [AGENT_TEAM.md](AGENT_TEAM.md) — diseño inicial del equipo multiagente Dracky
-
+1. [STATUS.md](STATUS.md) — estado operativo actual (VM, voz, lab y CachyOS)
+2. [LOG.md](LOG.md) — historial corto de avances e incidentes
+3. [DRACKY_WEB_MOBILE_INTEGRATION.md](DRACKY_WEB_MOBILE_INTEGRATION.md) — arquitectura común VM/API/Lovable/Android, seguridad y plan
+4. [DOCKER_VOICE_NETWORK.md](DOCKER_VOICE_NETWORK.md) — auditoría de contenedores/redes de voz, pruebas, backups y persistencia pendiente
+5. [KOKORO_TTS.md](KOKORO_TTS.md) — estado, voz elegida, pruebas y continuidad de Kokoro
+6. [WHISPER_STT.md](WHISPER_STT.md) — estado STT, modelo Whisper y acceso desde Open WebUI
+7. [SPEACHES_DOCKER.md](SPEACHES_DOCKER.md) — despliegue Docker, configuración segura y validación STT
+8. [CACHY.md](CACHY.md) — dual boot, host y Tailscale
+9. [CONTROL_PC.md](CONTROL_PC.md) — control remoto del PC CachyOS (allowlist y comandos)
+10. [SCRIPT_IA.md](SCRIPT_IA.md) — reglas de handoff
+11. [INCIDENT_HERMES_ROLLBACK.md](INCIDENT_HERMES_ROLLBACK.md) — recuperación de incidentes
+12. [AGENT_TEAM.md](AGENT_TEAM.md) — diseño del equipo multiagente Dracky
 ## Frase para arrancar (Claude / Grok)
 
 ~~~text
