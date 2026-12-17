@@ -2,7 +2,7 @@
 
 # Kokoro TTS — voz de Dracky
 
-**Última revisión:** 2026-12-14  
+**Última revisión:** 2026-12-17  
 **Estado:** Kokoro/API y generación WAV tras FFmpeg comprobados. La muestra `dracky-20261214-175810-smaugish.wav` se generó con `em_alex`, se transfirió a CachyOS y Adri la reprodujo con `ffplay`; confirmó que le gusta y que esa es la voz elegida. Se mantiene el filtro `asetrate=24000*0.78,aresample=24000,atempo=0.92` y la referencia `dracky-smaugish-078.wav`. **Hito t87 completado en la capa VM:** motor instalado, endpoint disponible y voz personalizada generada y validada auditivamente. El último registro del 15/12 confirma que el valor por defecto de `~/bin/dracky-tts.sh` ya se alineó con `em_alex` y que se generó una nueva muestra WAV (`20261215-151545`). La integración de TTS en Hermes/chat, API central, Lovable y móvil continúa pendiente. Auditoría de espacio: 72 archivos de voz ocupan 37 MB; `em_alex.pt` 512 KB; directorio de modelos 335 MB; imagen Docker Kokoro 4,87 GB. No compensa retirar las otras voces por ahorrar ~36,5 MB. **Limpieza local completada en CachyOS:** borrados con `rm -f` los dos WAV antiguos con `em_santa`; se verificó que solo permanecen la prueba `dracky-20261214-175810-smaugish.wav` y la referencia `dracky-smaugish-078.wav`. `rm` no garantiza borrado forense en Btrfs/SSD ni elimina posibles copias en snapshots.  
 **Ámbito:** VM Ubuntu Dracky (usuario adri) y pruebas WAV locales en CachyOS. Este documento registra pruebas reales; no implica integración automática con Hermes u Open WebUI.
 
@@ -143,3 +143,18 @@ Después, la siguiente etapa de producto será diseñar y probar el cableado de 
 - No cargar Whisper large-v3, SDXL, CogVideoX ni TripoSR en esta VM sin revisar recursos y ubicación de ejecución.
 - No modificar `~/.hermes/config.yaml`, toolsets, permisos ni el repositorio privado `dracky` (Lovable) sin autorización explícita.
 - No marcar como completada la respuesta automática por voz: aún no existe el cableado texto-respuesta → TTS → audio reproducible.
+
+
+## 11. Conectividad desde Open WebUI — 2026-12-17
+
+Prueba realizada por Adri desde el backend del contenedor `open-webui`:
+
+- `GET http://kokoro-tts:8888/v1/audio/voices`: `Connection refused`; puerto incorrecto.
+- `GET http://kokoro-tts:8880/v1/audio/voices`: **HTTP 200**.
+- La respuesta JSON de `/v1/audio/voices` contiene `em_alex`: **disponible = True**.
+- Se usó `docker exec -i open-webui python3 - <<'PY'` para pasar el script por stdin de forma correcta.
+- El contenedor `kokoro-tts` está conectado a las redes `bridge` y `dracky-voice`; la prueba confirma resolución DNS por nombre y acceso HTTP desde Open WebUI.
+- Kokoro no tiene etiquetas Compose en el `docker inspect` del 2026-12-17; no se encontró un Compose propio en la búsqueda de archivos bajo `/home/adri` (maxdepth 7). No crear/recrear un contenedor hasta reconstruir la configuración original.
+- La auditoría encontró que Kokoro no tiene mounts. El `docker diff` previo mostró cambios en su capa escribible, incluidos cambios bajo `/app`; revisar y preservar esa capa antes de recreación.
+
+**Límite de la prueba:** la enumeración de voces desde Open WebUI no equivale a generar y reproducir audio desde Open WebUI. Sigue pendiente probar `/v1/audio/speech` desde el flujo integrado y confirmar si requiere adaptador para aplicar exactamente `asetrate=24000*0.78,aresample=24000,atempo=0.92`.
