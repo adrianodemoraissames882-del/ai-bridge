@@ -29,7 +29,7 @@ asetrate=24000*0.78,aresample=24000,atempo=0.92
 - Procesado elegido: **0.78 / 0.92**.
 - Muestra de referencia: `dracky-smaugish-078.wav`.
 - No volver a comparar `em_alex` con `em_santa`, ni pedir a Adri que vuelva a escuchar la muestra.
-- El script todavía tiene `em_santa` como valor por defecto; debe alinearse con la elección de Adri antes de usarlo como generador habitual.
+- El registro operativo del 2026-12-15 confirma que el valor por defecto de `~/bin/dracky-tts.sh` se alineó con `em_alex`; las ejecuciones anteriores con `em_santa` se conservan solo como cronología histórica.
 - El archivo de referencia es una muestra, no un audio que se amplía con cada respuesta. Cada respuesta futura deberá sintetizar un audio nuevo con Kokoro.
 
 ## 3. Script actual
@@ -46,7 +46,7 @@ dracky-tts.sh "Texto que debe decir Dracky"
 Variables admitidas por el script:
 
 - `KOKORO_URL`: por defecto `http://127.0.0.1:8880`.
-- `DRACKY_VOICE`: actualmente por defecto `em_santa`; pendiente cambiarlo a `em_alex`, que es la voz elegida por Adri.
+- `DRACKY_VOICE`: por defecto `em_alex`, según la actualización operativa registrada el 2026-12-15.
 
 El script solicita un MP3 a `/v1/audio/speech`. Si encuentra FFmpeg, aplica el filtro y genera un archivo `*-smaugish.wav`; si no lo encuentra, conserva únicamente el MP3 `*-raw.mp3`.
 
